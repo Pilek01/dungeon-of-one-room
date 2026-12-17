@@ -1,11 +1,10 @@
 # Online v3 - Current handoff
 
-Updated: 2026-09-30 (Europe/Warsaw)
+Updated: 2026-12-17 (Europe/Warsaw)
 
 ## Task authority
 
-The user explicitly requested push and deployment of v0.8.4 with the approved
-balance and Ranked recovery changes. docs/tasks/CURRENT.md is Status: NONE.
+The user requested the mobile release on main and production Pages. docs/tasks/CURRENT.md is Status: NONE.
 This record does not authorize a future release or migration.
 
 ## Architecture boundary
@@ -15,18 +14,35 @@ and audio remain local; this is not server-authoritative combat or cheat-proof.
 
 ## Current production snapshot
 
-- Source: efd68f7888c9d6878d88f1950d100b7065b67793, main, game v0.8.4.
-- Implementation: 3ceabe7; production activation: b0fe8b0; release test alignment: efd68f7.
+- Source: 5f57850318d4d5dab921ae4c17d32afde20b56d5, main, game v0.8.4.
+- Previous balance implementation: 3ceabe7, production activation: b0fe8b0; release test alignment: efd68f7.
 - Worker: 3a335d84-44d5-472a-93b2-5924bdf8cf74 at 100%.
-- Pages: 0e2a16c3-e54d-4388-a7e3-4514f89529e5, production channel main.
-- Immutable URL: https://0e2a16c3.dungeon-of-one-room.pages.dev.
+- Pages: 93576401-8adf-40a4-b92e-695136689c66, production channel main.
+- Immutable URL: https://93576401.dungeon-of-one-room.pages.dev.
 - Stable URL: https://dungeon-of-one-room.pages.dev.
 - Active ruleset: sha256:69d2e17ee6d5f8a104f82ae5000c738229d0807f9ab23b9cbe0bfbc9da61317c.
 - Previous candidate retained: sha256:dd2bc67015aabc40cb833aec4f224e9a0e9a952a5d3bcd05e33f6144a2f59c05.
 - Previous deployed ruleset retained: sha256:f3101eee949400ce36eb65ebe4ccf211125960d4e5223855e451693d55bd1f2b.
 - Historical descriptors retain their original capabilities. New runs use difficultyRebalance v1.
 
-## Released behavior
+## Mobile release verification
+
+- The Pages release includes the responsive touch HUD, mobile combat and menus,
+  inspection, feedback, audio lifecycle and touch choices. The backend Worker,
+  database and active ruleset were unchanged.
+- Previous Pages deployment for rollback was 0e2a16c3-e54d-4388-a7e3-4514f89529e5
+  from efd68f7888c9d6878d88f1950d100b7065b67793.
+- All six archive views were reviewed. An initial full run timed out at Ranked
+  F9. The unchanged retry passed 1212/1212 and both committed browser suites
+  (output/verification/full-20261217T094051116Z.log).
+- 49 mobile tests passed. The 20-viewport matrix found no errors. Pages build
+  and production bundle verification passed with 4597 files.
+- Stable and immutable hosts passed 24 file comparisons each, active availability
+  and leaderboard reads. On the stable URL, muted Practice reached turn 1 in
+  Chromium and WebKit in both orientations and desktop Chromium. Reports are
+  in output/verification/M6. Physical phone performance remains open.
+
+## Previous v0.8.4 balance release (September 2026)
 
 Ordinary mobs lose the additional late-depth HP/ATK multiplier; Warden encounters
 and special guardians retain it. Ordinary enemy gold scales by 1 + 0.02 * depth.
@@ -42,7 +58,7 @@ the previously local commits. Original HD1 artwork remains the default.
 
 No schema migration, progress reset, score rewrite or secret change was performed.
 
-## Verification
+### September verification
 
 - npm run verify:full: 1212/1212 PASS, no failures or skips, committed efd68f7.
   Worker 1187, local Wrangler/D1 21, protected guard 4, plus complete committed
@@ -67,7 +83,7 @@ No schema migration, progress reset, score rewrite or secret change was performe
   historical asset-pipeline failures documented in progress.md remain outside
   the standard release gate; this release does not claim to resolve them.
 
-## Deployment and rollback
+### September deployment and rollback
 
 Pages was published from repository root, including functions/api/v3 and its
 RANKED_V3_BACKEND service binding. Worker configuration remains
