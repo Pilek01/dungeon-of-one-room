@@ -98,7 +98,7 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
   await cp(path.join(root, entry.name), path.join(output, entry.name));
 }
 
-for (const directory of ["assets", "render", "online-v3", "pwa"]) {
+for (const directory of ["assets", "render", "online-v3"]) {
   // Current-tree QA must include new runtime files before they are committed.
   // Release builds retain their tracked-only asset boundary.
   const runtimeFiles = execFileSync(
@@ -114,6 +114,16 @@ for (const directory of ["assets", "render", "online-v3", "pwa"]) {
     await mkdir(path.dirname(destination), { recursive: true });
     await cp(source, destination);
   }
+}
+
+// Copy only the installable shell, never arbitrary files from its directory.
+const shell = ["door.webmanifest", "door-180.png", "door-192.png", "door-512.png", "launcher.css", "launcher.js"];
+if (target === "release") {
+  execFileSync("git", ["ls-files", "--error-unmatch", "--", ...shell.map(name => "pwa/" + name)], { cwd: root });
+}
+await mkdir(path.join(output, "pwa"), { recursive: true });
+for (const name of shell) {
+  await cp(path.join(root, "pwa", name), path.join(output, "pwa", name));
 }
 
 const configPath = path.join(output, "config.js");
