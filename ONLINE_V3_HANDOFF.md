@@ -4,7 +4,7 @@ Updated: 2026-12-17 (Europe/Warsaw)
 
 ## Task authority
 
-The user requested the M7 installable mobile release on main and production Pages. docs/tasks/CURRENT.md is Status: NONE.
+The user requested the M8 offline Practice release on main and production Pages. docs/tasks/CURRENT.md is Status: NONE.
 This record does not authorize a future release or migration.
 
 ## Architecture boundary
@@ -14,18 +14,38 @@ and audio remain local; this is not server-authoritative combat or cheat-proof.
 
 ## Current production snapshot
 
-- Source: 8d4f090c814b9b3cb1ea71774e2a74722ec298ba, main, game v0.8.4.
+- Source: 6e90bbeae7075124cd60e9bd5250d9a8f42dfc0a, main, game v0.8.4.
 - Previous balance implementation: 3ceabe7, production activation: b0fe8b0; release test alignment: efd68f7.
 - Worker: 3a335d84-44d5-472a-93b2-5924bdf8cf74 at 100%.
-- Pages: d12d01b2-2029-4937-88cc-10a28dae13a1, production channel main.
-- Immutable URL: https://d12d01b2.dungeon-of-one-room.pages.dev.
+- Pages: 11562eed-0aec-466b-8639-a8b11daaae53, production channel main.
+- Immutable URL: https://11562eed.dungeon-of-one-room.pages.dev.
 - Stable URL: https://dungeon-of-one-room.pages.dev.
 - Active ruleset: sha256:69d2e17ee6d5f8a104f82ae5000c738229d0807f9ab23b9cbe0bfbc9da61317c.
 - Previous candidate retained: sha256:dd2bc67015aabc40cb833aec4f224e9a0e9a952a5d3bcd05e33f6144a2f59c05.
 - Previous deployed ruleset retained: sha256:f3101eee949400ce36eb65ebe4ccf211125960d4e5223855e451693d55bd1f2b.
 - Historical descriptors retain their original capabilities. New runs use difficultyRebalance v1.
 
-## M7 release verification
+## M8 release verification
+
+- The installed PWA offers an optional HD1 download (142.3 MB of unique data).
+  Practice, Continue and Camp work locally after the ready message. Ranked and
+  global scores require connectivity. The service worker excludes API routes.
+  Keep site storage intact. Updates verify changed files before activation.
+- Previous Pages deployment d12d01b2-2029-4937-88cc-10a28dae13a1 used 8d4f090.
+  No leaderboard Worker deployment, D1 change or ruleset activation.
+- Full verification passed 1212/1212 and both committed browser suites.
+  Log: output/verification/full-20261217T182214838Z.log. Mobile tests passed 56/56.
+  Verified 4627 build files and checked SHA-256 for 2180 paths and 19 packs.
+- Muted Chromium and WebKit tests covered pause, retry after corruption, offline
+  restart, Continue and Camp. WebKit also attempted a document request on cold
+  start. Both navigations came from the service worker even with the server shut
+  down. Physical Android and iOS installation and audio listening remain open.
+- After CDN propagation, 34 assets matched each public host. Ranked availability
+  and leaderboard reads passed. Chromium downloaded the live pack and resumed
+  offline. WebKit and desktop started Practice online. Local report in
+  output/verification/M8/raport.html.
+
+## M7 release verification (historical)
 
 - The Pages build adds a mobile launcher, fullscreen manifest, home screen icons
   and a menu-only update check against release.json. Entry HTML revalidates.
