@@ -1,550 +1,119 @@
-/* Mobile HD composition: final layer loaded after every desktop HD stylesheet. */
-
-body:not(.mobile-touch) #mobileCommandDeck,
-body.mobile-touch.mobile-portrait #mobileCommandDeck {
-  display: none;
-}
-
-body.mobile-touch.mobile-landscape {
+/* Shared combat geometry and the existing HD overlay adaptations. */
+body.mobile-touch.mobile-landscape,
+body.mobile-touch.mobile-portrait {
   --mobile-safe-top: env(safe-area-inset-top, 0px);
   --mobile-safe-right: env(safe-area-inset-right, 0px);
   --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
   --mobile-safe-left: env(safe-area-inset-left, 0px);
-  --mobile-gap: clamp(5px, 0.9vw, 10px);
-  --mobile-command-width: clamp(360px, 44.8vw, 378px);
-  --mobile-controls-top: clamp(99px, 26.8dvh, 105px);
-  --mobile-controls-max-height: 252px;
-  --mobile-dpad-cell: clamp(48px, 12.82dvh, 50px);
-  --mobile-dpad-size: calc(var(--mobile-dpad-cell) * 3 + 2px);
-  --mobile-playfield-size: min(
-    calc(100vw - var(--mobile-command-width) - var(--mobile-safe-left) - var(--mobile-safe-right) - var(--mobile-gap) - 12px),
-    calc(100vh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 12px)
-  );
-  --mobile-playfield-size: min(
-    calc(100vw - var(--mobile-command-width) - var(--mobile-safe-left) - var(--mobile-safe-right) - var(--mobile-gap) - 12px),
-    calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 12px)
-  );
-  width: 100%;
+}
+
+/* Combat uses one grid. The wrappers keep their semantic groups and
+   the existing button IDs, while their children participate in the board grid. */
+body.mobile-touch.mobile-landscape .layout-track > .board,
+body.mobile-touch.mobile-portrait .layout-track > .board {
+  grid-template-rows: minmax(48px, 1fr) minmax(22px, .55fr) var(--mobile-playfield-size) minmax(48px, 1fr)
+    repeat(3, var(--mv-cell));
+}
+body#dungeonApp.mobile-touch #gameApp .layout-track > .board {
+  --pad-size: calc(3 * var(--mv-cell) + 8px);
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) minmax(var(--pad-size),2fr);
+  align-content: center;
+  align-items: center;
+  justify-items: stretch;
+  gap: 4px 0;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
   min-width: 0;
   height: 100vh;
-  height: 100dvh;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 35% 42%, rgba(32, 61, 85, 0.24), transparent 43%),
-    #070a10;
-}
-
-body.mobile-touch.mobile-landscape #gameApp,
-body.mobile-touch.mobile-landscape .layout,
-body.mobile-touch.mobile-landscape .layout-track {
-  width: 100%;
-  max-width: none;
-  height: 100%;
+  height: var(--mv-height, 100dvh) !important;
   min-height: 0;
   margin: 0;
-  padding: 0;
-}
-
-body.mobile-touch.mobile-landscape .layout {
-  display: block;
-  overflow: hidden;
+  padding: var(--mv-safe-t) var(--mv-safe-r) var(--mv-safe-b) var(--mv-safe-l);
+  border: 0;
+  background: #0c1317;
+  color: #fff0d3;
+  box-shadow: none;
+  font: 600 14px/1.2 var(--mv-copy-font);
+  font-variant-numeric: tabular-nums;
   touch-action: none;
 }
-
-body.mobile-touch.mobile-landscape .layout-track {
-  display: block;
-  width: 100%;
-  transform: none !important;
-  transition: none;
+body.mobile-touch #gameApp #layoutTrack .board:not(.combat-wide) {
+  padding-block: calc(var(--mv-safe-t) + 4px) calc(var(--mv-safe-b) + 4px);
+  padding-inline: calc(var(--mv-safe-l) + 8px) calc(var(--mv-safe-r) + 8px);
 }
-
-body.mobile-touch.mobile-landscape .layout-track > .panel,
-body.mobile-touch.mobile-landscape .titlebar,
-body.mobile-touch.mobile-landscape #depthBadge,
-body.mobile-touch.mobile-landscape #skillsBar,
-body.mobile-touch.mobile-landscape #mobileSwipeHint,
-body.mobile-touch.mobile-landscape .app-footer {
-  display: none !important;
+body.mobile-touch #gameApp #layoutTrack .board.combat-stacked {
+  grid-template-rows: minmax(48px,1fr) minmax(22px,.55fr) var(--mobile-playfield-size) minmax(48px,1fr)
+    minmax(48px,1fr) repeat(3,var(--mv-cell));
 }
-
-body.mobile-touch.mobile-landscape .layout-track > .board {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--mobile-command-width);
-  grid-template-rows: minmax(0, 1fr);
-  gap: var(--mobile-gap);
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding:
-    calc(6px + var(--mobile-safe-top))
-    calc(6px + var(--mobile-safe-right))
-    calc(6px + var(--mobile-safe-bottom))
-    calc(6px + var(--mobile-safe-left));
+body.mobile-touch #gameApp #layoutTrack .board.combat-wide {
+  --mobile-command-width: calc((100% - var(--mobile-playfield-size) - 16px) / 2);
+  grid-template-columns: var(--mobile-command-width) 8px var(--mobile-playfield-size) 8px repeat(3,minmax(0,1fr));
+  grid-template-rows: minmax(48px,1fr) minmax(48px,1fr) minmax(var(--mv-cell),1fr) var(--pad-size);
+  padding-block: calc(var(--mv-safe-t) + 4px) calc(var(--mv-safe-b) + 4px);
+}
+body.mobile-touch #gameApp #layoutTrack .board.combat-short {
+  grid-template-rows: 48px 48px repeat(3,minmax(48px,1fr));
+}
+body.mobile-touch #gameApp :is(#mobileCommandDeck, #mobileControls, .mobile-controls-row,
+    .mobile-skills, .mobile-items, .mobile-tools, .mobile-command-header, .dpad-middle-row) { display: contents; }
+body.mobile-touch.mobile-details-open #mobileReading :is(.statline, .stat-value, .mut-row, small) {
+  font: 15px/1.35 var(--mv-copy-font);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.mobile-touch.mobile-details-open #mobileReading .statline {
+  min-height: 32px;
+  height: auto;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+body.mobile-touch.mobile-details-open #mobileReading .stat-value { text-align: right; }
+body.mobile-touch #gameApp :is(.panel-left, .panel-right, #mobileCommandDeck[hidden],
+    #mbtnQ, #mobileRestartRow, .room-vital-rail, .canvas-wrap::after, .canvas-wrap::before) { display: none !important; }
+body.mobile-touch #gameApp #mobileControls.show-restart #mobileRestartRow { display: flex !important; grid-area: -4 / 1 / -1 / -1; }
+body.mobile-touch #gameApp .board .room-stage,
+body.mobile-touch #gameApp .room-stage .canvas-wrap,
+body.mobile-touch #gameApp .room-stage #game {
+  position: relative;
+  display: block !important;
   box-sizing: border-box;
-  overflow: hidden;
-  background:
-    linear-gradient(rgba(5, 9, 14, 0.34), rgba(5, 9, 14, 0.72)),
-    url("assets/hd/ui/abyssal-gothic/screen-chrome.png") center / cover no-repeat;
-}
-
-body.mobile-touch.mobile-landscape .board > .room-stage {
-  grid-column: 1;
-  grid-row: 1 !important;
-  display: grid !important;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
-body.mobile-touch.mobile-landscape .room-stage > .room-resource-rail,
-body.mobile-touch.mobile-landscape .room-stage > .room-vital-rail {
-  display: none !important;
-}
-
-body.mobile-touch.mobile-landscape .room-stage .canvas-wrap {
-  display: grid;
-  place-items: center;
   width: var(--mobile-playfield-size) !important;
   height: var(--mobile-playfield-size) !important;
-  max-width: 100%;
-  max-height: 100%;
-  aspect-ratio: 1 / 1;
-  margin: 0;
-  padding: clamp(24px, 7.2dvh, 30px);
-  box-sizing: border-box;
-  overflow: visible;
-  background: url("assets/hd/ui/abyssal-gothic/board-frame.png") center / 100% 100% no-repeat;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.62));
-}
-
-body.mobile-touch.mobile-landscape .room-stage .canvas-wrap > #game {
-  display: block;
-  position: static !important;
-  inset: auto !important;
-  width: 100% !important;
-  height: 100% !important;
   max-width: none !important;
   max-height: none !important;
-  aspect-ratio: 1 / 1;
-  margin: 0;
-  border: 0;
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.72);
+  min-width: 0;
+  min-height: 0;
+  margin: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  transform: none !important;
   touch-action: none;
 }
+body.mobile-touch #gameApp #layoutTrack .board .room-stage { grid-area: 3 / 1 / 4 / -1 !important; place-self: center; }
+body.mobile-touch #gameApp #layoutTrack .combat-wide .room-stage { grid-area: 1 / 3 / -1 / 4 !important; }
 
-body.mobile-touch.mobile-landscape #mobileCommandDeck {
-  grid-column: 2;
-  grid-row: 1;
-  position: relative;
-  z-index: 5;
+body.mobile-touch.mobile-landscape .room-stage .canvas-wrap,
+body.mobile-touch.mobile-portrait .room-stage .canvas-wrap { aspect-ratio: 1 / 1; }
+body.mobile-touch.mobile-landscape #mobileActionDock,
+body.mobile-touch.mobile-portrait #mobileActionDock {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  align-self: stretch;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  padding: clamp(7px, 1.5dvh, 12px);
-  box-sizing: border-box;
-  overflow: hidden;
-  color: #e8edf4;
-  background:
-    linear-gradient(180deg, rgba(12, 20, 31, 0.88), rgba(5, 9, 16, 0.95)),
-    url("assets/hd/ui/abyssal-gothic/panel-texture.png") center / cover;
-  border: 1px solid rgba(102, 151, 189, 0.4);
-  border-radius: 12px;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
-    inset 0 0 28px rgba(14, 38, 58, 0.46),
-    0 8px 28px rgba(0, 0, 0, 0.48);
-}
-
-body.mobile-touch.mobile-landscape #mobileCommandDeck[hidden] {
-  display: none !important;
-}
-
-body.mobile-touch.mobile-landscape .mobile-command-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  min-width: 0;
-  min-height: 34px;
-  padding: 0 116px 5px 2px;
-  border-bottom: 1px solid rgba(124, 166, 197, 0.25);
-}
-
-body.mobile-touch.mobile-landscape .mobile-command-location {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: baseline;
-  justify-content: start;
-  gap: 0 6px;
-  min-width: 0;
-}
-
-body.mobile-touch.mobile-landscape .mobile-command-kicker,
-body.mobile-touch.mobile-landscape #mobileRoomValue {
-  color: #7f97a9;
-  font-size: 9px;
-  line-height: 1.05;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-
-body.mobile-touch.mobile-landscape #mobileDepthValue {
-  color: #f2d89a;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(13px, 2.1dvh, 17px);
-  line-height: 1;
-  white-space: nowrap;
-}
-
-body.mobile-touch.mobile-landscape #mobileRoomValue {
-  grid-column: 1 / -1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-body.mobile-touch.mobile-landscape .mobile-details-button,
-body.mobile-touch.mobile-landscape #mobileMenuButton {
-  position: fixed;
-  top: calc(7px + var(--mobile-safe-top));
-  z-index: 8000;
-  min-width: 52px;
-  min-height: 48px;
-  padding: 0 8px;
-  border: 1px solid rgba(212, 176, 99, 0.55);
-  border-radius: 7px;
-  color: #f0d99c;
-  background: linear-gradient(180deg, #28384a, #111923);
-  box-shadow: inset 0 0 12px rgba(109, 158, 199, 0.2), 0 4px 12px rgba(0, 0, 0, 0.45);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  touch-action: manipulation;
-}
-
-body.mobile-touch.mobile-landscape .mobile-details-button {
-  right: calc(66px + var(--mobile-safe-right));
-}
-
-body.mobile-touch.mobile-landscape #mobileMenuButton {
-  right: calc(7px + var(--mobile-safe-right));
-  width: 54px;
-  margin: 0;
-}
-
-body.mobile-touch.mobile-landscape .mobile-hud {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3px 5px;
-  min-width: 0;
-  padding-top: 5px;
-}
-
-body.mobile-touch.mobile-landscape .mobile-hud-meter,
-body.mobile-touch.mobile-landscape .mobile-hud-fury,
-body.mobile-touch.mobile-landscape .mobile-hud-gold {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  grid-area: -4 / 1 / -1 / 3;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  grid-template-rows: repeat(3,var(--mv-cell));
   gap: 4px;
-  min-width: 0;
-  color: #bac6d1;
-  font-size: 9px;
-  line-height: 1;
 }
-
-body.mobile-touch.mobile-landscape .mobile-hud-meter-track,
-body.mobile-touch.mobile-landscape .mobile-fury-meter-track {
-  position: relative;
-  display: block;
-  min-width: 12px;
-  height: 6px;
-  overflow: hidden;
-  border: 1px solid rgba(184, 203, 217, 0.22);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-}
-
-body.mobile-touch.mobile-landscape .mobile-hud-meter-fill,
-body.mobile-touch.mobile-landscape .mobile-fury-meter-fill {
-  display: block;
-  width: var(--meter-fill, 0%);
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #841f24, #d94b43);
-  transition: width 160ms ease-out;
-}
-
-body.mobile-touch.mobile-landscape .mobile-hud-shield .mobile-hud-meter-fill {
-  background: linear-gradient(90deg, #1f5c85, #49a9d8);
-}
-
-body.mobile-touch.mobile-landscape .mobile-hud-barrier .mobile-hud-meter-fill {
-  background: linear-gradient(90deg, #64518e, #b49ae0);
-}
-
-body.mobile-touch.mobile-landscape .mobile-hud-fury {
-  grid-column: 1 / span 2;
-}
-
-body.mobile-touch.mobile-landscape .mobile-hud-fury img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-
-body.mobile-touch.mobile-landscape .mobile-hud-fury .mobile-hud-label {
-  display: none;
-}
-
-body.mobile-touch.mobile-landscape .mobile-fury-meter-fill {
-  width: var(--mobile-fury-fill, 0%);
-  background: linear-gradient(90deg, #963c25, #f19a47);
-}
-
-body.mobile-touch.mobile-landscape .mobile-hud-gold {
-  grid-template-columns: 1fr auto;
-  justify-self: stretch;
-  color: #d9c382;
-}
-
-body.mobile-touch.mobile-landscape #mobileControls {
-  grid-column: 2;
-  grid-row: 1;
-  z-index: 6;
-  display: grid !important;
-  align-self: stretch;
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  min-height: 0;
-  margin: 0;
-  padding: var(--mobile-controls-top) 7px 3px;
-  box-sizing: border-box;
-  pointer-events: none;
-}
-
-body.mobile-touch.mobile-landscape #mobileControls.hidden {
-  display: none !important;
-}
-
-body.mobile-touch.mobile-landscape #mobileControls .mobile-controls-row {
-  position: relative;
-  display: grid !important;
-  grid-template-columns: minmax(164px, 1.05fr) minmax(0, 0.95fr);
-  gap: 16px;
-  align-self: stretch;
-  width: 100%;
-  height: min(100%, var(--mobile-controls-max-height));
-  max-height: var(--mobile-controls-max-height);
-  align-items: start;
-  pointer-events: none;
-}
-
-body.mobile-touch.mobile-landscape #mobileControls .mobile-dpad,
-body.mobile-touch.mobile-landscape #mobileControls #mobileActionDock {
-  display: grid !important;
-  pointer-events: auto;
-}
-
-body.mobile-touch.mobile-landscape .mobile-dpad {
-  display: grid !important;
-  grid-template-columns: repeat(3, var(--mobile-dpad-cell));
-  grid-template-rows: repeat(3, var(--mobile-dpad-cell));
-  gap: 1px;
-  align-self: start;
-  justify-self: center;
-  width: var(--mobile-dpad-size);
-  height: var(--mobile-dpad-size);
-  margin: clamp(12px, 3.1dvh, 16px) 0 0;
-}
-
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-middle-row {
-  display: contents;
-}
-
+body.mobile-touch #gameApp .combat-wide #mobileActionDock { display: contents; }
 body.mobile-touch.mobile-landscape .mobile-dpad .dpad-btn,
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-center {
-  position: relative;
-  width: var(--mobile-dpad-cell);
+body.mobile-touch.mobile-portrait :is(.dpad-btn, .mact-btn) {
+  min-height: 48px;
   min-width: 48px;
-  height: var(--mobile-dpad-cell);
-  min-height: 48px;
-  margin: 0;
 }
 
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-btn {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid rgba(84, 151, 198, 0.65);
-  border-radius: 9px;
-  color: transparent;
-  text-indent: -999px;
-  background: linear-gradient(180deg, rgba(35, 69, 96, 0.96), rgba(12, 28, 42, 0.98));
-  box-shadow: inset 0 0 12px rgba(68, 144, 202, 0.26), 0 3px 8px rgba(0, 0, 0, 0.36);
-  touch-action: manipulation;
-}
-
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-btn::before {
-  content: "";
-  display: block;
-  width: 34px;
-  height: 34px;
-  background: url("assets/hd/ui/mobile/dpad-arrow.png") center / contain no-repeat;
-  filter: drop-shadow(0 0 4px rgba(88, 171, 227, 0.48));
-}
-
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-up { grid-column: 2; grid-row: 1; }
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-left { grid-column: 1; grid-row: 2; }
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-center { grid-column: 2; grid-row: 2; border-radius: 12px; background: radial-gradient(circle, #263845, #0c141c 70%); }
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-right { grid-column: 3; grid-row: 2; }
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-down { grid-column: 2; grid-row: 3; }
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-left::before { transform: rotate(-90deg); }
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-right::before { transform: rotate(90deg); }
-body.mobile-touch.mobile-landscape .mobile-dpad .dpad-down::before { transform: rotate(180deg); }
-
-body.mobile-touch.mobile-landscape #mobileActionDock {
-  display: grid !important;
-  grid-column: 2 !important;
-  grid-row: 1 !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(48px, 1fr));
-  gap: 8px 18px;
-  align-self: stretch;
-  justify-self: center;
-  width: 100%;
-  min-width: 0;
-  min-height: 0 !important;
-  max-height: none;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  background: none;
-  border: 0;
-}
-
-body.mobile-touch.mobile-landscape #mobileActionDock .mact-q {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: 64%;
-}
-
-body.mobile-touch.mobile-landscape #mobileActionDock .mact-btn {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: minmax(0, 1fr) auto;
-  place-items: center;
-  width: 100%;
-  min-width: 48px;
-  min-height: 48px;
-  height: auto;
-  gap: 1px;
-  padding: 2px 3px;
-  box-sizing: border-box;
-  overflow: hidden;
-  border: 1px solid rgba(74, 133, 178, 0.62);
-  border-radius: 8px;
-  color: #e6eef4;
-  background: linear-gradient(180deg, rgba(27, 57, 80, 0.98), rgba(9, 23, 35, 0.98));
-  box-shadow: inset 0 0 12px rgba(63, 132, 180, 0.2), 0 2px 7px rgba(0, 0, 0, 0.36);
-  font-size: 9px;
-  line-height: 1;
-  text-align: left;
-  touch-action: manipulation;
-}
-
-body.mobile-touch.mobile-landscape #mobileActionDock .mact-btn > img {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
-}
-
-body.mobile-touch.mobile-landscape .mobile-action-copy {
-  display: block;
-  min-width: 0;
-  width: 100%;
-  text-align: center;
-}
-
-body.mobile-touch.mobile-landscape .mobile-action-copy strong,
-body.mobile-touch.mobile-landscape .mobile-action-copy small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-body.mobile-touch.mobile-landscape .mobile-action-copy strong {
-  color: #f0f3f7;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(7px, 1.3dvh, 9px);
-}
-
-body.mobile-touch.mobile-landscape .mobile-action-copy small {
-  position: absolute;
-  top: 2px;
-  right: 3px;
-  color: #79badf;
-  font-size: 6px;
-  letter-spacing: 0.05em;
-}
-
-body.mobile-touch.mobile-landscape .mobile-action-key {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid rgba(218, 180, 95, 0.48);
-  border-radius: 7px;
-  color: #e6cc88;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-body.mobile-touch.mobile-landscape #mobileActionDock .mact-btn.is-ready {
-  border-color: rgba(76, 170, 220, 0.9);
-  box-shadow: inset 0 0 14px rgba(57, 148, 205, 0.28), 0 0 8px rgba(63, 154, 211, 0.18);
-}
-
-body.mobile-touch.mobile-landscape #mobileActionDock .mact-btn.is-armed {
-  border-color: #e0ad54;
-  background: linear-gradient(180deg, #6a4720, #2c1d0e);
-}
-
-body.mobile-touch.mobile-landscape #mobileActionDock .mact-btn.is-cooling,
-body.mobile-touch.mobile-landscape #mobileActionDock .mact-btn.is-empty {
-  opacity: 0.55;
-  filter: saturate(0.55);
-}
-
-body.mobile-touch.mobile-landscape #mobileRestartRow {
-  position: absolute;
-  inset: auto 7px 7px;
-  z-index: 8;
-}
-
-body.mobile-touch.mobile-landscape #mobileRestartRow.hidden {
-  display: none !important;
-}
-
-body.mobile-touch.mobile-landscape #mobileRestartRow .mact-restart {
-  width: 100%;
-  min-height: 48px;
-}
+body:not(.mobile-touch) #mobileCommandDeck { display: none; }
 
 /* Mobile overlays retain the current HD components but use one intentional scroll surface. */
 body.mobile-touch #screenOverlay {
@@ -593,139 +162,6 @@ body.mobile-touch #screenOverlay > .overlay-card {
   border: 1px solid rgba(202, 167, 93, 0.46);
   border-radius: 12px;
   box-shadow: 0 18px 54px rgba(0, 0, 0, 0.7), inset 0 0 28px rgba(31, 65, 88, 0.24);
-}
-
-@media (max-height: 320px) {
-  body.mobile-touch.mobile-landscape {
-    --mobile-command-width: clamp(292px, 37vw, 330px);
-    --mobile-controls-top: 100px;
-    --mobile-dpad-cell: 48px;
-  }
-
-  body.mobile-touch.mobile-landscape #mobileCommandDeck {
-    padding: 5px;
-  }
-
-  body.mobile-touch.mobile-landscape #mobileControls {
-    height: 100%;
-    padding: var(--mobile-controls-top) 5px 3px;
-  }
-
-  body.mobile-touch.mobile-landscape .mobile-command-header {
-    min-height: 30px;
-    padding-bottom: 2px;
-  }
-
-  body.mobile-touch.mobile-landscape .mobile-hud {
-    gap: 2px 4px;
-    padding-top: 2px;
-  }
-
-  body.mobile-touch.mobile-landscape .mobile-hud-meter,
-  body.mobile-touch.mobile-landscape .mobile-hud-fury,
-  body.mobile-touch.mobile-landscape .mobile-hud-gold {
-    font-size: 8px;
-  }
-
-  body.mobile-touch.mobile-landscape .room-stage .canvas-wrap {
-    padding: 12px;
-  }
-
-  body.mobile-touch.mobile-landscape #mobileActionDock {
-    grid-template-columns: repeat(3, minmax(48px, 1fr));
-    grid-template-rows: repeat(3, minmax(48px, 1fr));
-    gap: 4px;
-  }
-}
-
-@media (max-width: 760px) and (orientation: landscape) {
-  body.mobile-touch.mobile-landscape {
-    --mobile-command-width: clamp(276px, 39vw, 302px);
-    --mobile-dpad-cell: 48px;
-  }
-
-  body.mobile-touch.mobile-landscape #mobileControls .mobile-controls-row {
-    grid-template-columns: minmax(var(--mobile-dpad-size), 0.95fr) minmax(0, 1.05fr);
-    gap: 6px;
-  }
-
-  body.mobile-touch.mobile-landscape #mobileActionDock .mact-btn {
-    padding-inline: 3px;
-  }
-}
-
-/* HD renderer becomes active asynchronously. Keep the mobile composition authoritative
-   after #game gains .graphics-hd; older desktop-HD :has(#game.graphics-hd) rules carry
-   ID specificity and otherwise restore the compact legacy grid mid-run. */
-body.mobile-touch.mobile-landscape.graphics-hd-ui:has(#game.graphics-hd) .layout-track > .board {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--mobile-command-width);
-  grid-template-rows: minmax(0, 1fr);
-  gap: var(--mobile-gap);
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-}
-
-body.mobile-touch.mobile-landscape.graphics-hd-ui:has(#game.graphics-hd) .board > .room-stage {
-  grid-column: 1;
-  grid-row: 1 !important;
-  display: grid !important;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-}
-
-body.mobile-touch.mobile-landscape.graphics-hd-ui:has(#game.graphics-hd) .room-stage .canvas-wrap {
-  width: var(--mobile-playfield-size) !important;
-  height: var(--mobile-playfield-size) !important;
-  max-width: 100%;
-  max-height: 100%;
-  aspect-ratio: 1 / 1;
-}
-
-body.mobile-touch.mobile-landscape.graphics-hd-ui:has(#game.graphics-hd) .room-stage .canvas-wrap > #game {
-  position: static !important;
-  inset: auto !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  aspect-ratio: 1 / 1;
-}
-
-body.mobile-touch.mobile-landscape.graphics-hd-ui:has(#game.graphics-hd) #mobileCommandDeck,
-body.mobile-touch.mobile-landscape.graphics-hd-ui:has(#game.graphics-hd) #mobileControls {
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
-}
-
-body.mobile-touch.mobile-landscape.graphics-hd-ui:has(#game.graphics-hd) #mobileCommandDeck {
-  height: 100%;
-  align-self: stretch;
-}
-
-body.mobile-touch.mobile-landscape.graphics-hd-ui:has(#game.graphics-hd) #mobileControls {
-  align-self: stretch;
-}
-
-body.mobile-touch.mobile-landscape.graphics-hd-ui:has(#game.graphics-hd) #mobileControls .mobile-controls-row {
-  display: grid !important;
-  grid-template-columns: minmax(var(--mobile-dpad-size), 0.95fr) minmax(0, 1.05fr);
-  grid-template-rows: minmax(0, 1fr);
-}
-
-body.mobile-touch.mobile-landscape.graphics-hd-ui:has(#game.graphics-hd) #mobileActionDock {
-  grid-column: 2 !important;
-  grid-row: 1 !important;
-  width: 100%;
-  min-height: 0 !important;
-  max-height: none;
 }
 
 /* Mobile HD overlays: compact, touch-first adaptations of the current PC surfaces. */
@@ -1074,51 +510,6 @@ body.mobile-touch.graphics-hd-ui:has(#game.graphics-hd) .overlay-card-pact-sanct
   overflow-y: auto;
 }
 
-/* The command-deck Stats control opens the existing authoritative Player HUD. */
-body.mobile-touch.mobile-landscape.mobile-details-open .layout-track > .panel-left {
-  position: fixed;
-  top: calc(6px + var(--mobile-safe-top));
-  right: calc(var(--mobile-command-width) + var(--mobile-safe-right) + var(--mobile-gap) + 8px);
-  bottom: calc(6px + var(--mobile-safe-bottom));
-  left: calc(6px + var(--mobile-safe-left));
-  z-index: 7600;
-  display: flex !important;
-  flex-direction: column;
-  width: auto;
-  max-width: none;
-  height: auto !important;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 12px;
-  box-sizing: border-box;
-  overflow: auto;
-  overscroll-behavior: contain;
-  color: #e7edf4;
-  background:
-    linear-gradient(180deg, rgba(10, 18, 28, 0.97), rgba(4, 8, 14, 0.98)),
-    url("assets/hd/ui/abyssal-gothic/panel-texture.png") center / cover;
-  border: 1px solid rgba(122, 166, 202, 0.5);
-  border-radius: 12px;
-  box-shadow: inset 0 0 34px rgba(28, 67, 95, 0.38), 0 12px 34px rgba(0, 0, 0, 0.68);
-  touch-action: pan-y;
-}
-
-body.mobile-touch.mobile-landscape.mobile-details-open .panel-left .panel-title {
-  display: block !important;
-  flex: 0 0 auto;
-  margin: 0 0 8px;
-  color: #f1d594;
-  font-size: clamp(18px, 4dvh, 26px);
-}
-
-body.mobile-touch.mobile-landscape.mobile-details-open .panel-left #hud {
-  display: block !important;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: visible;
-}
-
 /* Buyback owns the full sanctuary width so relic names remain distinguishable. */
 body.mobile-touch.graphics-hd-ui:has(#game.graphics-hd) .merchant-sanctuary > .merchant-menu-buyback {
   width: 100%;
@@ -1149,447 +540,8 @@ body.mobile-touch.graphics-hd-ui:has(#game.graphics-hd) .merchant-buyback-copy >
   text-overflow: clip;
 }
 
-body.mobile-touch.mobile-landscape.mobile-details-open #mobileCommandDeck {
-  z-index: 7900;
-}
-
-body.mobile-touch.mobile-landscape.mobile-details-open .mobile-details-button {
-  color: #fff3cf;
-  border-color: rgba(235, 197, 112, 0.9);
-  background: linear-gradient(180deg, #76592a, #2b2114);
-}
-
-/* Portrait-first touch composition: keep the canonical game, HUD and controls live. */
-body.mobile-touch.mobile-portrait {
-  --mobile-safe-top: env(safe-area-inset-top, 0px);
-  --mobile-safe-right: env(safe-area-inset-right, 0px);
-  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --mobile-safe-left: env(safe-area-inset-left, 0px);
-  width: 100%;
-  min-width: 0;
-  height: 100dvh;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-  background: #05080d;
-}
-
-body.mobile-touch.mobile-portrait #mobileRotateOverlay {
-  display: none !important;
-}
-
-body.mobile-touch.mobile-portrait #gameApp,
-body.mobile-touch.mobile-portrait .layout,
-body.mobile-touch.mobile-portrait .layout-track {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-}
-
-body.mobile-touch.mobile-portrait .layout {
-  display: block;
-  overflow: hidden;
-  touch-action: none;
-}
-
-body.mobile-touch.mobile-portrait .layout-track {
-  display: block;
-  width: 100% !important;
-  max-width: none !important;
-  transform: none !important;
-  transition: none;
-}
-
-body.mobile-touch.mobile-portrait .layout.mobile-layout .layout-track {
-  width: 100% !important;
-}
-
-body.mobile-touch.mobile-portrait .layout-track > .panel,
-body.mobile-touch.mobile-portrait .titlebar,
-body.mobile-touch.mobile-portrait #depthBadge,
-body.mobile-touch.mobile-portrait #skillsBar,
-body.mobile-touch.mobile-portrait #mobileSwipeHint,
-body.mobile-touch.mobile-portrait .app-footer {
-  display: none !important;
-}
-
-body.mobile-touch.mobile-portrait .layout-track > .board {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 6px;
-  width: 100% !important;
-  max-width: none !important;
-  flex: none !important;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: calc(6px + var(--mobile-safe-top)) calc(6px + var(--mobile-safe-right)) calc(6px + var(--mobile-safe-bottom)) calc(6px + var(--mobile-safe-left));
-  box-sizing: border-box;
-  overflow: hidden;
-  background:
-    linear-gradient(rgba(5, 9, 14, 0.3), rgba(5, 9, 14, 0.76)),
-    url(assets/hd/ui/abyssal-gothic/screen-chrome.png) center / cover no-repeat;
-}
-
-body.mobile-touch.mobile-portrait #mobileCommandDeck {
-  grid-column: 1;
-  grid-row: 1;
-  position: relative;
-  z-index: 5;
-  display: grid !important;
-  grid-template-rows: auto auto;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  padding: 6px 6px 5px;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-body.mobile-touch.mobile-portrait #mobileCommandDeck[hidden] {
-  display: none !important;
-}
-
-body.mobile-touch.mobile-portrait .mobile-command-header {
-  min-height: 38px;
-  padding: 0 82px 4px 2px;
-  box-sizing: border-box;
-}
-
-body.mobile-touch.mobile-portrait .mobile-hud {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  min-width: 0;
-  padding: 4px 0 0;
-}
-
-body.mobile-touch.mobile-portrait .mobile-hud-meter,
-body.mobile-touch.mobile-portrait .mobile-hud-fury,
-body.mobile-touch.mobile-portrait .mobile-hud-gold {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  color: #bac6d1;
-  font-size: 9px;
-  line-height: 1;
-}
-
-body.mobile-touch.mobile-portrait .mobile-hud-meter-track,
-body.mobile-touch.mobile-portrait .mobile-fury-meter-track {
-  position: relative;
-  display: block;
-  min-width: 12px;
-  height: 6px;
-  overflow: hidden;
-  border: 1px solid rgba(184, 203, 217, 0.22);
-  background: rgba(0, 0, 0, 0.55);
-}
-
-body.mobile-touch.mobile-portrait .mobile-hud-meter-fill,
-body.mobile-touch.mobile-portrait .mobile-fury-meter-fill {
-  display: block;
-  width: var(--meter-fill, 0%);
-  height: 100%;
-}
-
-body.mobile-touch.mobile-portrait .mobile-hud-fury img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-
-body.mobile-touch.mobile-portrait .mobile-fury-meter-fill {
-  width: var(--mobile-fury-fill, 0%);
-}
-
-body.mobile-touch.mobile-portrait .mobile-hud-gold {
-  grid-template-columns: 1fr auto;
-}
-
-body.mobile-touch.mobile-portrait .mobile-hud-fury,
-body.mobile-touch.mobile-portrait .mobile-hud-gold {
-  grid-column: span 1;
-  min-width: 0;
-}
-
-body.mobile-touch.mobile-portrait .mobile-hud-meter,
-body.mobile-touch.mobile-portrait .mobile-hud-fury,
-body.mobile-touch.mobile-portrait .mobile-hud-gold {
-  min-height: 26px;
-  font-size: 9px;
-}
-
-body.mobile-touch.mobile-portrait .board > .room-stage {
-  grid-column: 1;
-  grid-row: 2;
-  display: grid !important;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
-body.mobile-touch.mobile-portrait .room-stage > .room-resource-rail,
-body.mobile-touch.mobile-portrait .room-stage > .room-vital-rail {
-  display: none !important;
-}
-
-body.mobile-touch.mobile-portrait .room-stage .canvas-wrap {
-  display: grid;
-  place-items: center;
-  width: min(calc(100vw - 18px), calc(100dvh - 350px));
-  height: min(calc(100vw - 18px), calc(100dvh - 350px)) !important;
-  aspect-ratio: 1 / 1;
-  max-width: 100%;
-  max-height: 100%;
-  margin: 0;
-  padding: clamp(16px, 5vw, 26px);
-  box-sizing: border-box;
-  overflow: visible;
-  background: url(assets/hd/ui/abyssal-gothic/board-frame.png) center / 100% 100% no-repeat;
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.62));
-}
-
-body.mobile-touch.mobile-portrait .room-stage .canvas-wrap > #game {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  aspect-ratio: 1 / 1;
-  margin: 0;
-  border: 0;
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.72);
-  touch-action: none;
-}
-
-body.mobile-touch.mobile-portrait #mobileControls {
-  grid-column: 1;
-  grid-row: 3;
-  position: relative;
-  display: block !important;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  box-sizing: border-box;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-body.mobile-touch.mobile-portrait #mobileControls .mobile-controls-row {
-  display: grid !important;
-  grid-template-columns: minmax(144px, 0.9fr) minmax(0, 1.1fr);
-  gap: 8px;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-}
-
-body.mobile-touch.mobile-portrait .mobile-dpad {
-  display: grid !important;
-  grid-template-columns: repeat(3, 48px);
-  grid-template-rows: repeat(3, 48px);
-  width: 144px;
-  height: 144px;
-  min-width: 144px;
-  min-height: 144px;
-  margin: 0 auto;
-  pointer-events: auto;
-}
-
-body.mobile-touch.mobile-portrait .mobile-dpad .dpad-middle-row {
-  display: contents;
-}
-
-body.mobile-touch.mobile-portrait .mobile-dpad .dpad-btn,
-body.mobile-touch.mobile-portrait .mobile-dpad .dpad-center {
-  position: relative;
-  width: 48px;
-  height: 48px;
-  margin: 0;
-}
-
-body.mobile-touch.mobile-portrait .mobile-dpad .dpad-btn {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  touch-action: manipulation;
-}
-
-body.mobile-touch.mobile-portrait .mobile-dpad .dpad-up { grid-column: 2; grid-row: 1; }
-body.mobile-touch.mobile-portrait .mobile-dpad .dpad-left { grid-column: 1; grid-row: 2; }
-body.mobile-touch.mobile-portrait .mobile-dpad .dpad-center { grid-column: 2; grid-row: 2; }
-body.mobile-touch.mobile-portrait .mobile-dpad .dpad-right { grid-column: 3; grid-row: 2; }
-body.mobile-touch.mobile-portrait .mobile-dpad .dpad-down { grid-column: 2; grid-row: 3; }
-
-body.mobile-touch.mobile-portrait .mobile-dpad .dpad-btn,
-body.mobile-touch.mobile-portrait #mobileActionDock .mact-btn,
-body.mobile-touch.mobile-portrait #mobileRestartRow .mact-restart {
-  min-width: 48px;
-  min-height: 48px;
-  box-sizing: border-box;
-}
-
-body.mobile-touch.mobile-portrait #mobileActionDock {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(48px, 1fr));
-  grid-template-rows: repeat(4, minmax(48px, 1fr));
-  gap: 5px;
-  width: 100%;
-  min-width: 0;
-  min-height: 207px;
-  max-height: none;
-  align-content: stretch;
-  pointer-events: auto;
-}
-
-body.mobile-touch.mobile-portrait #mobileActionDock .mact-q {
-  grid-column: 1 / -1;
-}
-
-body.mobile-touch.mobile-portrait #mobileActionDock .mact-btn {
-  padding: 4px;
-}
-
-body.mobile-touch.mobile-portrait #mobileActionDock .mobile-action-copy strong {
-  font-size: clamp(9px, 2.7vw, 11px);
-}
-
-body.mobile-touch.mobile-portrait #mobileActionDock .mobile-action-copy small {
-  font-size: 8px;
-}
-
-body.mobile-touch.mobile-portrait #mobileRestartRow {
-  display: none !important;
-}
-
-body.mobile-touch.mobile-portrait #mobileMenuButton,
-body.mobile-touch.mobile-portrait #mobileDetailsButton {
-  position: fixed;
-  top: calc(6px + var(--mobile-safe-top));
-  z-index: 8000;
-  display: grid;
-  place-items: center;
-  width: 48px !important;
-  max-width: 48px;
-  height: 48px !important;
-  max-height: 48px;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0;
-  box-sizing: border-box;
-  margin: 0;
-}
-
-body.mobile-touch.mobile-portrait #mobileMenuButton {
-  right: calc(6px + var(--mobile-safe-right));
-}
-
-body.mobile-touch.mobile-portrait #mobileDetailsButton {
-  right: calc(60px + var(--mobile-safe-right));
-}
-
-body.mobile-touch.mobile-portrait.mobile-details-open .layout-track > .panel-left {
-  position: fixed;
-  inset: calc(6px + var(--mobile-safe-top)) calc(6px + var(--mobile-safe-right)) calc(6px + var(--mobile-safe-bottom)) calc(6px + var(--mobile-safe-left));
-  z-index: 7600;
-  display: flex !important;
-  flex-direction: column;
-  width: auto;
-  max-width: none;
-  height: auto !important;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 12px;
-  box-sizing: border-box;
-  overflow: auto;
-  overscroll-behavior: contain;
-  color: #e7edf4;
-  background:
-    linear-gradient(180deg, rgba(10, 18, 28, 0.98), rgba(4, 8, 14, 0.99)),
-    url(assets/hd/ui/abyssal-gothic/panel-texture.png) center / cover;
-  border: 1px solid rgba(122, 166, 202, 0.5);
-  border-radius: 12px;
-}
-
-body.mobile-touch.mobile-portrait.mobile-details-open .panel-left #hud {
-  display: block !important;
-}
-
-@media (max-height: 700px) and (orientation: portrait) {
-  body.mobile-touch.mobile-portrait .layout-track > .board {
-    gap: 4px;
-    padding-top: calc(4px + var(--mobile-safe-top));
-    padding-bottom: calc(4px + var(--mobile-safe-bottom));
-  }
-
-  body.mobile-touch.mobile-portrait #mobileCommandDeck {
-    padding-block: 4px;
-  }
-
-  body.mobile-touch.mobile-portrait .mobile-command-header {
-    min-height: 34px;
-  }
-
-  body.mobile-touch.mobile-portrait .room-stage .canvas-wrap {
-    width: min(calc(100vw - 14px), calc(100dvh - 387px));
-    height: min(calc(100vw - 14px), calc(100dvh - 387px)) !important;
-    padding: 15px;
-  }
-
-  body.mobile-touch.mobile-portrait #mobileActionDock {
-    min-height: 197px;
-    gap: 3px;
-  }
-}
-
 /* Portrait hub composition: each sanctuary owns the viewport and exactly one
    deliberate content scroller while its primary exit remains reachable. */
-body.mobile-touch.mobile-portrait .mobile-command-location {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-  justify-content: start;
-  gap: 2px 8px;
-  min-width: 0;
-}
-
-body.mobile-touch.mobile-portrait .mobile-command-kicker,
-body.mobile-touch.mobile-portrait #mobileRoomValue {
-  overflow: hidden;
-  font-size: 9px;
-  line-height: 1.05;
-  letter-spacing: 0.08em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-body.mobile-touch.mobile-portrait #mobileDepthValue {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-body.mobile-touch.mobile-portrait #mobileRoomValue {
-  grid-column: 1 / -1;
-}
-
 body.mobile-touch.mobile-portrait.graphics-hd-ui:has(#game.graphics-hd) #screenOverlay {
   padding:
     calc(6px + var(--mobile-safe-top))
@@ -2452,3 +1404,16 @@ body.mobile-touch.mobile-portrait.graphics-hd-ui:has(#game.graphics-hd) #screenO
 body.mobile-touch.mobile-portrait.graphics-hd-ui:has(#game.graphics-hd) #screenOverlay .gameover-requiem-record > header > div > span {
   display: none;
 }
+
+/* The optional left-handed layout never mirrors directions inside the pad. */
+body.mobile-touch.mobile-left-pad #gameApp #layoutTrack .combat-wide { direction: rtl; }
+body.mobile-touch.mobile-left-pad #gameApp .combat-wide > * { direction: ltr; }
+body.mobile-touch.mobile-left-pad .combat-wide .mobile-hud-gold { justify-self: start; }
+body.mobile-touch.mobile-left-pad #gameApp #layoutTrack .board:not(.combat-wide) {
+  grid-template-columns: minmax(var(--pad-size),2fr) repeat(2,minmax(0,1fr));
+}
+body.mobile-touch.mobile-left-pad #gameApp .board:not(.combat-wide) #mobileActionDock,
+body.mobile-touch.mobile-left-pad #gameApp .board:not(.combat-wide) :is(#mobileDetailsButton,#mobileMenuButton),
+body.mobile-touch.mobile-left-pad #gameApp .board:not(.combat-wide,.combat-stacked) .mobile-context { grid-column: 2 / -1; }
+body.mobile-touch.mobile-left-pad #gameApp .board:not(.combat-wide) .mobile-dpad,
+body.mobile-touch.mobile-left-pad #gameApp .board:not(.combat-wide,.combat-stacked) #mobileLogButton { grid-column: 1; }

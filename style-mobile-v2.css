@@ -4,14 +4,10 @@ body#dungeonApp.mobile-touch {
   --mv-muted: #a9aaa1;
   --mv-surface: #10100f;
   --mv-line: #60574a;
-  --mv-safe-l: env(safe-area-inset-left, 0px);
-  --mv-safe-r: env(safe-area-inset-right, 0px);
-  --mv-safe-t: env(safe-area-inset-top, 0px);
-  --mv-safe-b: env(safe-area-inset-bottom, 0px);
-  --mv-left: clamp(132px, 18vw, 192px);
-  --mv-right: clamp(164px, 22vw, 228px);
-  --mv-cell: clamp(48px, 6.1vw, 64px);
-  --mv-board: min(calc(100dvh - 16px - var(--mv-safe-t) - var(--mv-safe-b)), calc(100vw - var(--mv-left) - var(--mv-right) - 84px - var(--mv-safe-l) - var(--mv-safe-r)));
+  --mv-safe-l: var(--mobile-safe-left);
+  --mv-safe-r: var(--mobile-safe-right);
+  --mv-safe-t: var(--mobile-safe-top);
+  --mv-safe-b: var(--mobile-safe-bottom);
   margin: 0 !important;
   padding: 0 !important;
   background: #070b0d !important;
@@ -23,6 +19,7 @@ body#dungeonApp.mobile-touch #gameApp .layout,
 body#dungeonApp.mobile-touch #gameApp .layout-track {
   position: relative !important;
   width: 100% !important;
+  height: 100vh !important;
   height: 100dvh !important;
   min-height: 0 !important;
   max-width: none !important;
@@ -35,21 +32,6 @@ body#dungeonApp.mobile-touch #gameApp .layout-track {
   box-shadow: none !important;
   background: transparent !important;
 }
-body#dungeonApp.mobile-touch #gameApp .layout-track > .board {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  box-sizing: border-box;
-  width: 100% !important;
-  height: 100dvh !important;
-  min-height: 0 !important;
-  padding: var(--mv-safe-t) calc(var(--mv-right) + var(--mv-safe-r)) var(--mv-safe-b) calc(var(--mv-left) + var(--mv-safe-l)) !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: radial-gradient(ellipse at 45% 45%, #211a1230, #030405b3 80%), url('assets/hd/ui/abyssal-gothic/panel-texture.png') center / 320px !important;
-  box-shadow: inset 0 0 80px #0009 !important;
-}
 body#dungeonApp.mobile-touch #gameApp .board::before,
 body#dungeonApp.mobile-touch #gameApp .board::after,
 body#dungeonApp.mobile-touch #gameApp .titlebar,
@@ -58,241 +40,6 @@ body#dungeonApp.mobile-touch #gameApp #skillsBar,
 body#dungeonApp.mobile-touch #gameApp .app-footer,
 body#dungeonApp.mobile-touch #gameApp #mobileSwipeHint,
 body#dungeonApp.mobile-touch #gameApp .room-resource-rail { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp .room-stage {
-  position: relative !important;
-  display: flex !important;
-  align-items: stretch !important;
-  justify-content: center !important;
-  flex: 0 0 auto !important;
-  gap: 4px !important;
-  width: calc(var(--mv-board) + 72px) !important;
-  height: var(--mv-board) !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  transform: none !important;
-  overflow: visible !important;
-}
-body#dungeonApp.mobile-touch #gameApp .room-stage .canvas-wrap {
-  position: relative !important;
-  flex: 0 0 var(--mv-board) !important;
-  width: var(--mv-board) !important;
-  height: var(--mv-board) !important;
-  max-width: none !important;
-  max-height: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 2px !important;
-  outline: 1px solid #66583c;
-  box-shadow: 0 0 0 3px #030506, 0 6px 18px #000c !important;
-  background: #050809 !important;
-}
-body#dungeonApp.mobile-touch #gameApp .canvas-wrap::before,
-body#dungeonApp.mobile-touch #gameApp .canvas-wrap::after { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp #game {
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  border: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  object-fit: contain;
-  touch-action: none;
-}
-/* Reuse the PC resource values and semantics at a readable mobile scale. */
-body#dungeonApp.mobile-touch #gameApp .room-vital-rail {
-  position: relative !important;
-  display: flex !important;
-  align-items: center;
-  flex: 0 0 auto;
-  height: 100% !important;
-  box-sizing: border-box;
-  padding: 4px 3px !important;
-  margin: 0 !important;
-  border: 1px solid #474639;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #29272080, #060707b3), url('assets/hd/ui/abyssal-gothic/panel-texture.png') center / 120px !important;
-  overflow: visible !important;
-  filter: none;
-}
-body#dungeonApp.mobile-touch #gameApp #hpRail { width: 28px; flex-direction: column; }
-body#dungeonApp.mobile-touch #gameApp #protectionRail { width: 36px; gap: 4px; }
-body#dungeonApp.mobile-touch #gameApp .room-protection-meter { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; min-width: 0; }
-body#dungeonApp.mobile-touch #gameApp .room-vital-track { position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; background: #020404; border: 1px solid #373d3b; }
-body#dungeonApp.mobile-touch #gameApp .room-vital-fill { position: absolute; inset: auto 1px 1px; height: max(0px, calc(var(--meter-fill, 0%) - 2px)); width: auto; transition: height 150ms ease-out; }
-body#dungeonApp.mobile-touch #gameApp #hpRail .room-vital-fill { background: linear-gradient(90deg, #971e28, #ed6260 65%, #b72832); }
-body#dungeonApp.mobile-touch #gameApp #shieldRailTrack .room-vital-fill { background: linear-gradient(90deg, #93651c, #f1c769); }
-body#dungeonApp.mobile-touch #gameApp #barrierRailTrack .room-vital-fill { background: linear-gradient(90deg, #165c85, #61ccee); }
-body#dungeonApp.mobile-touch #gameApp .room-vital-value { display: block; writing-mode: vertical-rl; transform: rotate(180deg); color: #fff2d6; font: 700 13px/1.1 system-ui, sans-serif; margin: 0 0 6px; padding: 1px; }
-body#dungeonApp.mobile-touch #gameApp .room-vital-label { display: block; color: #dcd5c6; font: 700 10px/1 system-ui, sans-serif; margin-top: 6px; }
-body#dungeonApp.mobile-low-health #gameApp #hpRail { border-color: #f08073; box-shadow: 0 0 10px #ed423d66; }
-body#dungeonApp.mobile-low-health #gameApp #hpRailValue { color: #ffbcb3; }
-body#dungeonApp.mobile-touch #gameApp #mobileCommandDeck {
-  position: absolute !important;
-  top: calc(14px + var(--mv-safe-t)) !important;
-  left: calc(12px + var(--mv-safe-l)) !important;
-  width: calc(var(--mv-left) - 20px) !important;
-  height: auto !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  background: none !important;
-  box-shadow: none !important;
-  display: block !important;
-}
-body#dungeonApp.mobile-touch #gameApp #mobileCommandDeck[hidden] { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp .mobile-command-header,
-body#dungeonApp.mobile-touch #gameApp .mobile-command-location { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 0; margin: 0; min-height: 0; width: 100%; border: 0; }
-body#dungeonApp.mobile-touch #gameApp .mobile-command-location::before { display: none; }
-body#dungeonApp.mobile-touch #gameApp .mobile-command-kicker { display: none; }
-body#dungeonApp.mobile-touch #gameApp #mobileDepthValue { font: 700 22px/1.1 Georgia, serif; color: var(--mv-gold); }
-body#dungeonApp.mobile-touch #gameApp #mobileRoomValue { font: 11px/1.3 system-ui, sans-serif; letter-spacing: .05em; color: #b3b7af; white-space: normal; text-transform: uppercase; }
-body#dungeonApp.mobile-touch #gameApp #mobileHud { display: flex !important; flex-direction: column; align-items: flex-start; gap: 7px; margin-top: 10px; padding: 0; }
-body#dungeonApp.mobile-touch #gameApp #mobileHud .mobile-hud-meter,
-body#dungeonApp.mobile-touch #gameApp #mobileDetailsButton { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp .mobile-hud-fury,
-body#dungeonApp.mobile-touch #gameApp .mobile-hud-gold { display: flex; align-items: center; width: auto; gap: 6px; color: #c5c9c2; font: 11px/1.3 system-ui, sans-serif; }
-body#dungeonApp.mobile-touch #gameApp .mobile-hud-fury img { width: 18px; height: 18px; }
-body#dungeonApp.mobile-touch #gameApp .mobile-fury-meter-track { width: 32px; height: 5px; }
-body#dungeonApp.mobile-touch #gameApp .mobile-hud-gold strong { color: var(--mv-gold); font-size: 14px; }
-body#dungeonApp.mobile-touch #gameApp #mobileControls,
-body#dungeonApp.mobile-touch #gameApp #mobileControls .mobile-controls-row { display: contents !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileControls.hidden { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileControls .mobile-controls-row::before,
-body#dungeonApp.mobile-touch #gameApp #mobileControls .mobile-controls-row::after { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock {
-  position: absolute !important;
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  grid-auto-rows: clamp(52px, 17dvh, 70px) !important;
-  grid-template-rows: repeat(3, clamp(52px, 17dvh, 70px)) !important;
-  gap: 7px !important;
-  left: calc(10px + var(--mv-safe-l)) !important;
-  bottom: calc(14px + var(--mv-safe-b)) !important;
-  top: auto !important;
-  right: auto !important;
-  width: calc(var(--mv-left) - 18px) !important;
-  height: auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: none !important;
-}
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock::before,
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock::after { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn {
-  display: flex !important;
-  position: relative !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 1px;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  min-height: 48px !important;
-  padding: 4px 2px !important;
-  margin: 0 !important;
-  border: 1px solid #6e6247 !important;
-  border-image: none !important;
-  border-radius: 5px !important;
-  background: var(--mv-metal-bg) !important;
-  box-shadow: inset 0 1px #ceba7933, 0 3px 0 #020504 !important;
-  color: #efe4cc;
-  touch-action: manipulation;
-}
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn::before,
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn::after { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn > img { position: static !important; display: block !important; width: 34px !important; height: 34px !important; margin: 0 !important; object-fit: contain; opacity: 1; filter: none; }
-body#dungeonApp.mobile-touch #gameApp .mobile-action-copy { display: flex !important; position: static !important; flex-direction: column; align-items: center; gap: 1px; width: auto !important; height: auto !important; transform: none !important; }
-body#dungeonApp.mobile-touch #gameApp .mobile-action-copy :is(strong, small) { position: static !important; inset: auto !important; width: auto !important; height: auto !important; transform: none !important; padding: 0 !important; }
-body#dungeonApp.mobile-touch #gameApp .mobile-action-copy :is(strong, small)::after { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp .mobile-action-copy strong { font: 650 11px/1.15 system-ui, sans-serif !important; text-transform: none; letter-spacing: 0; color: #ece7db; white-space: nowrap; }
-body#dungeonApp.mobile-touch #gameApp .mobile-action-copy small { display: block !important; font: 700 11px/1.1 system-ui, sans-serif !important; color: #ccb981; letter-spacing: .02em; }
-body#dungeonApp.mobile-touch #gameApp .mobile-action-key { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnQ { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp #mbtnE { grid-column: 2; grid-row: 3; }
-body#dungeonApp.mobile-touch #gameApp #mbtnE.is-context-hidden { visibility: hidden; pointer-events: none; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .is-cooling { border-color: #52606a !important; opacity: 1; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .is-armed { border-color: #74c4f4 !important; box-shadow: 0 0 9px #3caff466 !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock [aria-disabled='true'] { opacity: 1; border-color: #3b4446 !important; color: #b5bfc0; }
-body#dungeonApp.mobile-touch #gameApp .mobile-dpad {
-  position: absolute !important;
-  display: grid !important;
-  grid-template-columns: repeat(3, var(--mv-cell)) !important;
-  grid-template-rows: repeat(3, var(--mv-cell)) !important;
-  gap: 2px !important;
-  width: calc(var(--mv-cell) * 3 + 4px) !important;
-  height: calc(var(--mv-cell) * 3 + 4px) !important;
-  right: calc(12px + var(--mv-safe-r)) !important;
-  bottom: calc(22px + var(--mv-safe-b)) !important;
-  left: auto !important;
-  top: auto !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  background: none !important;
-  border: 0 !important;
-  filter: none !important;
-}
-body#dungeonApp.mobile-touch #gameApp .mobile-dpad::before { inset: -6px; opacity: .18; filter: none; }
-body#dungeonApp.mobile-touch #gameApp .dpad-middle-row { display: contents !important; }
-body#dungeonApp.mobile-touch #gameApp .mobile-dpad :is(.dpad-btn, .dpad-center) {
-  position: relative !important;
-  width: var(--mv-cell) !important;
-  height: var(--mv-cell) !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  border: 1px solid #86724e !important;
-  border-image: none !important;
-  border-radius: 7px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  background: linear-gradient(145deg, #303a3b, #131b1e) !important;
-  box-shadow: inset 0 1px #e7cb7733, 0 3px 0 #010303 !important;
-  touch-action: manipulation;
-}
-body#dungeonApp.mobile-touch #gameApp .dpad-btn::before { display: block !important; content: ''; position: absolute; inset: 9px !important; background: url('assets/hd/ui/mobile/dpad-arrow.png') center / contain no-repeat !important; opacity: .95; }
-body#dungeonApp.mobile-touch #gameApp .dpad-btn::after { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp .dpad-up { grid-area: 1 / 2; }
-body#dungeonApp.mobile-touch #gameApp .dpad-left { grid-area: 2 / 1; }
-body#dungeonApp.mobile-touch #gameApp .dpad-right { grid-area: 2 / 3; }
-body#dungeonApp.mobile-touch #gameApp .dpad-down { grid-area: 3 / 2; }
-body#dungeonApp.mobile-touch #gameApp .dpad-left::before { transform: rotate(-90deg); }
-body#dungeonApp.mobile-touch #gameApp .dpad-right::before { transform: rotate(90deg); }
-body#dungeonApp.mobile-touch #gameApp .dpad-down::before { transform: rotate(180deg); }
-body#dungeonApp.mobile-touch #gameApp .dpad-center { grid-area: 2 / 2; opacity: .3; border-color: #3b4a4c !important; border-radius: 50% !important; pointer-events: none; }
-body#dungeonApp.mobile-touch #gameApp :is(.dpad-btn, .mact-btn).is-pressed { transform: translateY(2px); filter: brightness(1.35); box-shadow: inset 0 0 12px #caba6b44 !important; }
-body#dungeonApp.mobile-touch #mobileFullscreenButton,
-body#dungeonApp.mobile-touch #mobileMenuButton {
-  position: fixed !important;
-  top: calc(12px + var(--mv-safe-t)) !important;
-  right: calc(12px + var(--mv-safe-r)) !important;
-  width: 64px !important;
-  height: 44px !important;
-  padding: 4px !important;
-  border: 1px solid var(--mv-line) !important;
-  border-image: none !important;
-  border-radius: 7px !important;
-  background: var(--mv-metal-bg) !important;
-  box-shadow: inset 0 1px #baa57122 !important;
-  color: var(--mv-gold) !important;
-  font: 600 12px/1.2 system-ui, sans-serif !important;
-  text-transform: none !important;
-  z-index: 45;
-  touch-action: manipulation;
-}
-body#dungeonApp.mobile-touch #mobileFullscreenButton { right: calc(84px + var(--mv-safe-r)) !important; width: 76px !important; }
-#mobileFullscreenButton[hidden], body:not(.mobile-touch) #mobileFullscreenButton { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp .panel { display: none !important; }
-body#dungeonApp.mobile-touch.mobile-details-open #gameApp .panel-left {
-  display: block !important; position: fixed !important; z-index: 60; inset: 8px auto 8px 8px !important;
-  width: min(360px, calc(100vw - 88px)) !important; height: auto !important; padding: 16px !important;
-  box-sizing: border-box; border: 1px solid var(--mv-line); border-radius: 8px; background: #101619 !important; overflow: auto !important;
-}
-body#dungeonApp.mobile-touch.mobile-details-open #gameApp #mobileDetailsButton { display: block !important; position: fixed !important; top: 68px !important; right: 12px !important; left: auto !important; width: 64px !important; min-height: 44px; z-index: 65; }
-body#dungeonApp.mobile-touch.mobile-details-open #gameApp #mobileControls { display: none !important; }
 body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay { inset: 0 !important; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important; background: #030405ed !important; }
 body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay > .overlay-card { max-height: calc(100dvh - 16px) !important; overflow-y: auto !important; }
 body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .overlay-menu-row {
@@ -330,30 +77,9 @@ body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay button { touch-action:
 body#dungeonApp.mobile-touch :is(button, [role='button']):focus-visible { outline: 2px solid #f4d394 !important; outline-offset: 2px; }
 .mobile-journey-dialog .journey-feedback:empty { display: none; }
 @media (orientation: landscape) and (max-height: 340px) {
-  body#dungeonApp.mobile-touch { --mv-cell: 48px; }
-  body#dungeonApp.mobile-touch #gameApp #mobileHud { flex-direction: row; flex-wrap: wrap; margin-top: 4px; gap: 3px 8px; }
-  body#dungeonApp.mobile-touch #gameApp .mobile-fury-meter-track { display: none; }
-  body#dungeonApp.mobile-touch #gameApp #mobileActionDock { gap: 5px !important; bottom: calc(8px + var(--mv-safe-b)) !important; grid-auto-rows: 52px !important; }
-  body#dungeonApp.mobile-touch #gameApp #mobileActionDock { grid-template-rows: repeat(3, 52px) !important; }
-  body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn > img { width: 20px !important; height: 20px !important; }
-  body#dungeonApp.mobile-touch #gameApp .mobile-dpad { bottom: calc(12px + var(--mv-safe-b)) !important; }
   .mobile-journey-dialog { padding: 16px 22px; }
   .mobile-journey-dialog h2 { font-size: 23px; }
   .journey-choices { grid-template-columns: 1fr 1fr; }
-}
-@media (orientation: portrait) {
-  body#dungeonApp.mobile-touch { --mv-board: min(calc(100vw - 84px - var(--mv-safe-l) - var(--mv-safe-r)), calc(100dvh - 282px - var(--mv-safe-t) - var(--mv-safe-b))); --mv-cell: clamp(48px, 13.4vw, 60px); --mv-left: 46vw; }
-  body#dungeonApp.mobile-touch #gameApp .layout-track > .board { padding: calc(84px + var(--mv-safe-t)) 0 calc(252px + var(--mv-safe-b)) !important; align-items: center !important; }
-  body#dungeonApp.mobile-touch #gameApp #mobileCommandDeck { top: calc(12px + var(--mv-safe-t)) !important; width: calc(100vw - 178px) !important; }
-  body#dungeonApp.mobile-touch #gameApp #mobileHud { margin-top: 4px; flex-direction: row; flex-wrap: wrap; gap: 3px 8px; }
-  body#dungeonApp.mobile-touch #gameApp .mobile-fury-meter-track,
-  body#dungeonApp.mobile-touch #gameApp .mobile-hud-gold > span { display: none; }
-  body#dungeonApp.mobile-touch #gameApp #mobileRoomValue { max-width: 180px; font-size: 10px; }
-  body#dungeonApp.mobile-touch #gameApp #mobileDepthValue { font-size: 20px; }
-  body#dungeonApp.mobile-touch #gameApp #mobileActionDock { width: calc(46vw - 18px) !important; grid-auto-rows: 70px !important; bottom: calc(14px + var(--mv-safe-b)) !important; }
-  body#dungeonApp.mobile-touch #gameApp #mobileActionDock { grid-template-rows: repeat(3, 70px) !important; }
-  body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn > img { width: 32px !important; height: 32px !important; }
-  body#dungeonApp.mobile-touch #gameApp .mobile-dpad { bottom: calc(24px + var(--mv-safe-b)) !important; right: calc(10px + var(--mv-safe-r)) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   body#dungeonApp.mobile-touch #gameApp .room-vital-track, body#dungeonApp.mobile-touch #gameApp .room-vital-fill { animation: none !important; transition: none !important; }
@@ -371,36 +97,6 @@ body#dungeonApp.mobile-touch {
   --mv-button-frame: url('assets/hd/ui/mobile/gothic/gothic-button-frame.png');
   font-family: var(--mv-copy-font);
 }
-body#dungeonApp.mobile-touch #gameApp #mobileDepthValue { font-size: 24px; letter-spacing: -.02em; }
-body#dungeonApp.mobile-touch #gameApp .mobile-hud-gold { padding-top: 4px; border-top: 1px solid #a184493b; }
-body#dungeonApp.mobile-touch #gameApp .mobile-hud-gold > span { display: inline !important; color: #b7bdbb; font-size: 11px; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn { border-top-color: #a19069 !important; text-shadow: 0 1px 2px #000; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnZ { background: radial-gradient(at 50% 10%, #17415b40, transparent 75%), var(--mv-metal-bg) !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnX { background: radial-gradient(at 50% 10%, #61388140, transparent 75%), var(--mv-metal-bg) !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnC { background: radial-gradient(at 50% 10%, #80633230, transparent 75%), var(--mv-metal-bg) !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnF { border-top-color: #af7464 !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock :is([aria-disabled='true'],.is-cooling) > img { opacity: .58; filter: saturate(.4); }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock :is([aria-disabled='true'],.is-cooling) small { color: #c2c8c8; }
-body#dungeonApp.mobile-touch #gameApp #mbtnE { border-color: #bca573 !important; background: var(--mv-selected-bg) !important; }
-body#dungeonApp.mobile-touch #gameApp #mbtnE .mobile-action-copy strong { font-size: 12px !important; }
-body#dungeonApp.mobile-touch #gameApp .dpad-center { opacity: .16; box-shadow: none !important; }
-body#dungeonApp.mobile-touch #gameApp .mobile-dpad::before { opacity: .1; }
-body#dungeonApp.mobile-touch #gameApp :is(.dpad-btn,.mact-btn).is-pressed { border-color: #ffe0a0 !important; }
-/* Details occupy their own reading surface; the battle header must not overlap. */
-body#dungeonApp.mobile-touch.mobile-details-open #gameApp :is(.room-stage,.mobile-command-location,#mobileHud,#mobileMenuButton,#mobileFullscreenButton) { visibility: hidden !important; }
-body#dungeonApp.mobile-touch.mobile-details-open #gameApp .panel-left {
-  inset: 64px 12px 12px !important; width: min(680px, calc(100vw - 24px)) !important;
-  margin: 0 auto !important; padding: 18px !important; border: 1px solid #887655;
-  border-radius: 6px; background: var(--mv-panel-bg) !important; z-index: 90;
-}
-body#dungeonApp.mobile-touch.mobile-details-open #gameApp #mobileDetailsButton {
-  visibility: visible !important; top: calc(10px + var(--mv-safe-t)) !important; right: calc(12px + var(--mv-safe-r)) !important;
-  width: 84px !important; height: 44px !important; padding: 8px !important; border: 1px solid #a08b5f !important;
-  border-image: none !important; border-radius: 5px; background: var(--mv-metal-bg) !important; color: #f1dfb9; z-index: 100;
-}
-body#dungeonApp.mobile-touch #gameApp .panel-left .panel-title { font: 500 26px/1.2 var(--mv-title-font); color: var(--mv-gold); margin: 0 0 14px; }
-body#dungeonApp.mobile-touch #gameApp .panel-left :is(.hud,.hud *) { font-family: var(--mv-copy-font); }
-body#dungeonApp.mobile-touch #gameApp .panel-left .hud { font-size: 14px; line-height: 1.6; }
 /* screenOverlay is reparented into body while open; :has keeps specificity without requiring ancestry. */
 /* Consistent cards retain the game's art, with a slimmer metal edge. */
 body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay > .overlay-card {
@@ -512,21 +208,12 @@ body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .camp-start-choice-cop
   body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .relic-draft-icon { width: 48px !important; height: 48px !important; flex-basis: 48px; }
 }
 @media (orientation: portrait) {
-  body#dungeonApp.mobile-touch #gameApp #mobileHud { gap: 6px 12px; }
-  body#dungeonApp.mobile-touch #gameApp .mobile-hud-gold { border: 0; padding-top: 0; }
-  body#dungeonApp.mobile-touch #gameApp .mobile-action-copy strong { font-size: 12px !important; }
-  body#dungeonApp.mobile-touch #gameApp #mobileActionDock { bottom: calc(24px + var(--mv-safe-b)) !important; }
   body#dungeonApp.mobile-touch .mobile-journey-dialog[data-mode='portal'] { padding: 20px; }
   body#dungeonApp.mobile-touch .mobile-journey-dialog[data-mode='portal']::before { position: static; display: block; width: 48px; height: 56px; margin: 0 auto 12px; }
   body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .camp-start-route-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
   body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .camp-revamp-stats { grid-template-columns: 1fr 1fr !important; }
   body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .merchant-summary-line { flex-wrap: wrap; }
   body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .death-requiem-actions { grid-template-columns: 1fr; }
-}
-@media (orientation: portrait) and (max-height: 700px) {
-  body#dungeonApp.mobile-touch #gameApp #mobileActionDock { grid-template-rows: repeat(3,60px) !important; grid-auto-rows: 60px !important; gap: 6px !important; bottom: calc(14px + var(--mv-safe-b)) !important; }
-  body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn > img { width: 26px !important; height: 26px !important; }
-  body#dungeonApp.mobile-touch #gameApp .layout-track > .board { padding-top: 80px !important; padding-bottom: 226px !important; }
 }
 @media (orientation: landscape) and (max-height: 340px) {
   body#dungeonApp.mobile-touch .mobile-journey-dialog { padding: 14px 18px; }
@@ -588,49 +275,7 @@ body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .camp-start-action { m
 body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .camp-revamp-copy strong em { display: inline-block; margin-left: 5px; font-size: 11px !important; color: #b8c2bf; }
 body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .camp-revamp-relic .camp-revamp-copy strong em { color: var(--relic-accent, #d7cba8); padding: 1px 4px; border: 1px solid currentColor; border-radius: 3px; font-size: 10px !important; line-height: 1.2; vertical-align: middle; }
 
-/* Gothic materials reuse PC art. Painted edges do not change layout or hit areas. */
-body#dungeonApp.mobile-touch #gameApp .layout-track > .board::after {
-  content: ''; display: block !important; position: absolute; inset: 0; width: auto; height: auto;
-  border: 0 solid transparent; border-image: url('assets/hd/ui/abyssal-gothic/screen-chrome.png') 150 130 / 8px 6px;
-  background: none; box-shadow: none; opacity: .8; pointer-events: none; z-index: 1;
-}
-body#dungeonApp.mobile-touch #gameApp .canvas-wrap::after {
-  content: ''; display: block !important; position: absolute; inset: -3px; width: auto; height: auto;
-  margin: 0; padding: 0; transform: none; border: 0 solid transparent;
-  border-image: url('assets/hd/ui/abyssal-gothic/board-frame.png') 100 / 6px;
-  background: none; box-shadow: none; opacity: 1; pointer-events: none; z-index: 2;
-}
-body#dungeonApp.mobile-touch #gameApp .room-vital-rail { border-radius: 1px; box-shadow: inset 1px 0 #c0b29226, inset -1px 0 #000; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn {
-  border-image: var(--mv-button-frame) 30% 12% / 6px 7px !important; border-radius: 1px !important;
-  box-shadow: inset 0 0 14px #0006, 0 3px 3px #0009 !important;
-}
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn.is-armed {
-  box-shadow: inset 0 0 14px #327fa155, 0 0 8px #55bdfa80 !important;
-}
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn.is-active {
-  box-shadow: inset 0 0 14px #a8752e66, 0 0 7px #d8b56b55 !important;
-}
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn.is-pressed {
-  box-shadow: inset 0 0 12px #dbc08880, 0 0 7px #d8b56b66 !important;
-}
-body#dungeonApp.mobile-touch #gameApp .mobile-dpad::before {
-  content: ''; display: block !important; position: absolute; inset: -9px !important;
-  background: url('assets/hd/ui/mobile/gothic/gothic-dpad-plate.png') center / 100% 100% no-repeat !important;
-  border: 0; box-shadow: none; opacity: 1; filter: none; pointer-events: none;
-}
-body#dungeonApp.mobile-touch #gameApp .mobile-dpad :is(.dpad-btn,.dpad-center) {
-  border-color: transparent !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
-}
-body#dungeonApp.mobile-touch #gameApp .mobile-dpad .dpad-center { opacity: 0; }
-body#dungeonApp.mobile-touch #gameApp .mobile-dpad .dpad-btn.is-pressed { background: #c5a06730 !important; }
-body#dungeonApp.mobile-touch #mobileFullscreenButton,
-body#dungeonApp.mobile-touch #mobileMenuButton,
-body#dungeonApp.mobile-touch.mobile-details-open #gameApp #mobileDetailsButton {
-  border-image: var(--mv-button-frame) 30% 12% / 7px 8px !important; border-radius: 1px !important;
-}
 body#dungeonApp.mobile-touch .mobile-journey-dialog,
-body#dungeonApp.mobile-touch.mobile-details-open #gameApp .panel-left,
 body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay > .overlay-card {
   border-image: var(--mv-frame) 64 / 12px !important; border-radius: 1px !important;
   box-shadow: inset 0 0 32px #0009, 0 18px 60px #000c !important;
@@ -673,84 +318,1285 @@ body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay :is(.camp-revamp-tab.a
 body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .camp-start-action-confirm { background: var(--mv-selected-bg) !important; }
 body#dungeonApp.mobile-touch:has(#gameApp) #screenOverlay .camp-start-action-cancel { background: var(--mv-metal-bg) !important; }
 
-/* Thumb layout: three skills left; consumables over the centred right-hand D-pad. */
-body#dungeonApp.mobile-touch {
-  --mv-left-zone: calc((100vw + var(--mv-left) - var(--mv-right) + var(--mv-safe-l) - var(--mv-safe-r) - var(--mv-board) - 72px) / 2);
-  --mv-right-zone: calc((100vw - var(--mv-left) + var(--mv-right) - var(--mv-safe-l) + var(--mv-safe-r) - var(--mv-board) - 72px) / 2);
-  --mv-left-center: calc((var(--mv-left-zone) + var(--mv-safe-l)) / 2);
-  --mv-right-center: calc(100vw - (var(--mv-right-zone) + var(--mv-safe-r)) / 2);
-  --mv-skill-size: min(108px, calc((100dvh - 154px - var(--mv-safe-t) - var(--mv-safe-b)) / 3), calc(var(--mv-left-zone) - var(--mv-safe-l) - 24px));
-  --mv-consumable-size: min(82px, calc((var(--mv-right-zone) - var(--mv-safe-r) - 28px) / 2));
-  --mv-skill-gap: 8px;
-  --mv-control-bottom: calc(16px + var(--mv-safe-b));
-  --mv-pad-bottom: calc(22px + var(--mv-safe-b));
-  --mv-pad-size: calc(var(--mv-cell) * 3 + 4px);
-  --mv-consumable-bottom: calc(var(--mv-pad-bottom) + var(--mv-pad-size) + 14px);
-}
-/* Preserve the existing buttons/listeners and DOM action order. The empty dock cannot intercept board input. */
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock {
-  position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important;
-  display: block !important; padding: 0 !important; margin: 0 !important; pointer-events: none; z-index: 44;
-}
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn {
-  --mv-action-size: var(--mv-skill-size);
-  position: absolute !important; width: var(--mv-action-size) !important; height: var(--mv-action-size) !important;
-  min-height: 0 !important; left: calc(var(--mv-left-center) - var(--mv-action-size) / 2) !important;
-  right: auto !important; top: auto !important; bottom: var(--mv-control-bottom) !important;
-  border: 2px solid #80765e !important; border-image: none !important; border-radius: 50% !important;
-  padding: clamp(4px, calc(var(--mv-action-size) * .06), 7px) !important; box-sizing: border-box;
-  box-shadow: inset 0 0 0 2px #070909, inset 0 0 0 3px #b6aa8055, inset 0 -8px 16px #0009, 0 3px 8px #000c !important;
+body.mobile-touch #gameApp .board button {
+  position: relative;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  place-self: center;
+  box-sizing: border-box;
+  width: var(--mv-cell);
+  height: var(--mv-cell);
+  min-width: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #806c4b;
+  border-radius: 9px;
+  background: #192428;
+  color: #dbe5e1;
+  box-shadow: none;
+  font: 600 14px/1.15 var(--mv-copy-font);
+  text-transform: none;
+  letter-spacing: normal;
+  transform: none;
+  visibility: visible;
+  opacity: 1;
   pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn::after {
-  content: ''; display: block !important; position: absolute; inset: 4px; border: 1px solid #b8b3a230;
-  border-radius: 50%; background: none !important; box-shadow: none; pointer-events: none;
+body.mobile-touch #gameApp .board button[hidden] { display: none; }
+body.mobile-touch #mobileHud .mobile-hud-meter strong { font-weight: 650; }
+body.mobile-touch #gameApp .board button.is-pressed { background: #50402b; outline: 2px solid #ffdc92; }
+body.mobile-touch #gameApp .board button[aria-disabled=true] img { opacity: .48; filter: saturate(.35); }
+body.mobile-touch #gameApp .board :is(.is-armed, .is-active, #mobileLookButton[aria-pressed=true]),
+body.mobile-aiming.mobile-touch #gameApp .board .dpad-btn { border: 2px solid #ffd583; background-color: #3b2e1a; }
+body:is(.mobile-looking,.mobile-aiming).mobile-touch #gameApp .board button[aria-disabled=true] { opacity: .52; }
+
+body.mobile-touch .mobile-command-location { grid-area: 1 / 1 / 2 / -1; margin: 0 114px 0 4px; min-width: 0; }
+body.mobile-touch #mobileDepthValue { display: block; font: bold clamp(18px, 5vw, 25px)/1.1 Georgia,serif; }
+body.mobile-touch #mobileRoomValue { display: block; margin-top: 4px; color: #bdcbc9; font-size: 13px; line-height: 1.05; overflow-wrap: anywhere; }
+body.mobile-touch .mobile-hud-gold {
+  grid-area: 1 / 1 / 2 / -1;
+  justify-self: end;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 3px;
+  color: #f5ce85;
+  margin: 0 116px 16px 0;
 }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn > img {
-  width: clamp(24px, calc(var(--mv-action-size) * .46), 50px) !important;
-  height: clamp(24px, calc(var(--mv-action-size) * .46), 50px) !important;
+body.mobile-touch #gameApp .board :is(#mobileDetailsButton,#mobileMenuButton) {
+  grid-area: 1 / 3;
+  width: 52px;
+  height: 48px;
+  justify-self: end;
+  font-size: 13px;
+}
+body.mobile-touch #gameApp .board #mobileDetailsButton { margin-right: 56px; }
+body.mobile-touch #mobileHud {
+  grid-area: 2 / 1 / 3 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  font-size: clamp(13px,3.7vw,16px);
+  margin: 0 3px;
+}
+body.mobile-touch #mobileHud > div { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+body.mobile-touch #mobileHud :is(img,.mobile-hud-meter-track,.mobile-fury-meter-track) { display: none; }
+body.mobile-touch #mobileHpMeter {
+  flex: 0 1 38%;
+  padding: 2px 6px;
+  border: 1px solid #995454;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #942c36 var(--meter-fill), #361f25 var(--meter-fill));
+}
+body.mobile-low-health.mobile-touch #mobileHpMeter { border-color: #ff9580; }
+body.mobile-low-health.mobile-touch #mobileHpMeter > span:first-child::before { content: "! "; }
+body.mobile-touch #mobileShieldMeter { color: #f0c482; }
+body.mobile-touch #mobileBarrierMeter { color: #86cfe5; }
+body.mobile-touch #mobileFuryMeter { color: #ffa46a; }
+
+body.mobile-touch #gameApp .board #mobileLogButton {
+  grid-area: 4 / 1 / 5 / 3;
+  width: calc(100% - 4px);
+  height: min(100%, 68px);
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 5px;
+  align-content: center;
+  justify-items: start;
+  border-color: #384647;
+  padding: 0 6px;
+  line-height: 1.05;
+  background: #151f23;
+  text-align: left;
+  font-size: 13px;
+}
+body.mobile-touch #mobileLogButton strong { grid-area: 1 / 2 / 3 / 3; color: #f2cf89; }
+body.mobile-touch #mobileMessage {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: #ffefd5;
+}
+body.mobile-touch #mobileMessage:is([data-tone="bad"],[data-tone="warn"]) { color: #ffad95; }
+body.mobile-touch #mobileTurn { color: #9cdbc0; }
+body.mobile-touch #gameApp .board.combat-stacked #mobileLogButton { line-height: 1.15; }
+body.mobile-touch .mobile-context {
+  grid-area: 4 / 3;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #c3cfcd;
+  font-size: 13px;
+  margin: 0 2px;
+}
+body.mobile-touch #gameApp .board #mbtnE { width: 100%; height: 48px; color: #ffe3a3; background: #48351c; }
+body.mobile-touch #gameApp .combat-stacked #mobileLogButton { grid-column: 1 / -1; font-size: 15px; }
+body.mobile-touch .combat-stacked .mobile-context { grid-area: 5 / 1 / 6 / -1; font-size: 15px; }
+body.mobile-touch .combat-stacked #mobileHint { width: 100%; border-block: 1px solid #393d35; padding: 12px 0; }
+
+body.mobile-touch .mobile-dpad {
+  grid-area: -4 / 3 / -1 / -1;
+  display: grid;
+  grid-template: repeat(3,var(--mv-cell)) / repeat(3,var(--mv-cell));
+  place-self: center;
+  gap: 4px;
+}
+body.mobile-touch .dpad-up { grid-area: 1 / 2; }
+body.mobile-touch .dpad-left { grid-area: 2 / 1; }
+body.mobile-touch .dpad-center { grid-area: 2 / 2; place-self: center; width: 8px; height: 8px; background: #eaca89; border-radius: 50%; }
+body.mobile-touch .dpad-right { grid-area: 2 / 3; }
+body.mobile-touch .dpad-down { grid-area: 3 / 2; }
+body.mobile-touch .dpad-btn::before { content: ""; position: absolute; inset: 20%; background: url('assets/hd/ui/mobile/dpad-arrow.png') center / contain no-repeat; }
+body.mobile-touch .dpad-left::before { transform: rotate(-90deg); }
+body.mobile-touch .dpad-right::before { transform: rotate(90deg); }
+body.mobile-touch .dpad-down::before { transform: rotate(180deg); }
+body.mobile-touch #mbtnZ { grid-area: -4 / 1; }
+body.mobile-touch #mbtnC { grid-area: -4 / 2; }
+body.mobile-touch #mbtnX { grid-area: -3 / 1; }
+body.mobile-touch #mbtnF { grid-area: -3 / 2; }
+body.mobile-touch #mbtnG { grid-area: -2 / 1; }
+body.mobile-touch #mobileLookButton { grid-area: -2 / 2; }
+body.mobile-touch #gameApp .board .mact-btn { background: #100f10; border-color: #ac8958; }
+body.mobile-touch #gameApp .board :is(.mobile-hud,.mobile-hud-gold,#mobileLogButton,#mbtnE) strong { font-family: var(--mv-copy-font); }
+body.mobile-touch #gameApp .board .mact-btn img { width: 92%; height: 92%; object-fit: contain; }
+body.mobile-touch .mobile-action-copy strong { display: none; }
+body.mobile-touch .mobile-action-copy {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  padding: 1px 3px;
+  background: #302414;
+  color: #fff2d6;
+  border: 1px solid #b6945c;
+  border-radius: 5px;
+  pointer-events: none;
+}
+body.mobile-touch .mobile-action-copy small { font: bold 13px/1 var(--mv-copy-font); }
+body.mobile-touch .mact-skill:is(.is-armed,.is-active,.has-charges) small { font-size: 13px; letter-spacing: -.5px; }
+body.mobile-touch .mact-skill:is(.is-armed,.is-active,.has-charges) .mobile-action-copy { padding-inline: 1px; }
+body.mobile-touch #mobileJourneyDialog { max-height: calc(100dvh - var(--mv-safe-t) - var(--mv-safe-b) - 24px); }
+body.mobile-touch #mobileJourneyDialog .journey-choice { min-height: 48px; }
+body.mobile-touch #mobileReading :is(.mut-row,.statline)[data-ui-tooltip]::after {
+  content: attr(data-ui-tooltip);
+  display: none;
+  flex: 1 0 100%;
+  color: #b7cece;
+  font: 15px/1.35 var(--mv-copy-font);
+}
+body.mobile-touch #mobileReading :is(.mut-row,.statline)[data-ui-tooltip]:focus { flex-wrap: wrap; }
+body.mobile-touch #mobileReading :is(.mut-row,.statline)[data-ui-tooltip]:focus::after { display: block; }
+body.mobile-touch .mact-skill.is-ready:not(.has-charges) .mobile-action-copy { display: none; }
+
+body.mobile-touch #gameApp .combat-wide .mobile-command-location { grid-area: 1 / 1; margin: 0 5px; }
+body.mobile-touch .combat-wide #mobileDepthValue { font-size: clamp(17px,2.4vw,25px); }
+body.mobile-touch .combat-wide .mobile-hud-gold { grid-area: 1 / 1; margin: 0 5px 16px 0; }
+body.mobile-touch #gameApp .combat-wide #mobileHud {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template-columns: repeat(3,auto);
+  gap: 2px;
+  font-size: 13px;
+}
+body.mobile-touch .combat-wide #mobileHpMeter { grid-column: 1 / -1; }
+body.mobile-touch #gameApp .combat-wide #mobileLogButton { grid-area: 3 / 1; }
+body.mobile-touch #gameApp .combat-wide #mobileLookButton { grid-area: 1 / 5; }
+body.mobile-touch #gameApp .combat-wide #mobileDetailsButton { grid-area: 1 / 6; margin: 0; }
+body.mobile-touch #gameApp .combat-wide #mobileMenuButton { grid-area: 1 / 7; }
+body.mobile-touch #gameApp .board.combat-wide :is(#mobileDetailsButton,#mobileMenuButton,#mobileLookButton) {
+  width: min(68px, calc(100% - 4px));
+  height: 48px;
+  justify-self: center;
+  font-size: 13px;
+}
+body.mobile-touch .combat-wide .mobile-context { grid-area: 2 / 5 / 3 / -1; }
+body.mobile-touch #gameApp .combat-wide #mobileActionDock .mobile-skills,
+body.mobile-touch #gameApp .combat-wide #mobileActionDock .mobile-items {
+  display: grid;
+  grid-area: 4 / 1;
+  grid-template-columns: repeat(2,var(--mv-cell));
+  place-content: center;
+  gap: 5px;
+}
+body.mobile-touch #gameApp .combat-wide #mobileActionDock .mobile-items { grid-area: 3 / 5 / 4 / -1; justify-content: space-evenly; }
+body.mobile-touch #gameApp .combat-wide .mact-btn { grid-area: auto; }
+body.mobile-touch .combat-wide #mbtnC { order: 1; }
+body.mobile-touch #gameApp .combat-wide #mbtnX { grid-column: 1 / -1; order: 2; }
+body.mobile-touch .combat-wide .mobile-dpad { grid-area: 4 / 5 / 5 / -1; }
+body.mobile-touch .combat-short .mobile-dpad { grid-row: 3 / -1; }
+body.mobile-touch #gameApp .combat-short #mobileActionDock .mobile-items { grid-area: 5 / 1; }
+body.mobile-touch #gameApp .combat-short #mobileActionDock .mobile-skills { grid-area: 4 / 1; grid-template-columns: repeat(3,48px); gap: 3px; }
+body.mobile-touch #gameApp .combat-short #mbtnX { grid-column: auto; }
+body.mobile-touch #gameApp .combat-short #mobileLogButton { grid-area: 3 / 1; }
+body.mobile-touch #mobileJourneyDialog:is([data-mode="stats"],[data-mode="look"])[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  height: min(760px, calc(100dvh - var(--mv-safe-t) - var(--mv-safe-b) - 24px));
+  padding: 18px 10px 12px;
+  overflow: hidden;
+}
+body.mobile-touch .mobile-reading-head { display: flex; justify-content: space-between; gap: 4px; padding: 0 0 8px; }
+body.mobile-touch .mobile-reading-head button {
+  min-height: 48px; min-width: 48px; flex: 1;
+  background: #192428; color: #e2ebea; border: 1px solid #6b6352;
+  border-radius: 6px; font: 600 14px/1 var(--mv-copy-font);
+}
+body.mobile-touch .mobile-reading-head [aria-pressed=true] { border-color: #efc579; color: #ffdfa3; background: #493316; }
+body.mobile-touch .mobile-reading-head [data-journey=close] { flex: 0 0 60px; color: #f4cb85; }
+body.mobile-touch #mobileReading { min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 6px; overflow-wrap: anywhere; font: 15px/1.45 var(--mv-copy-font); }
+body.mobile-touch #mobileReading > section {
+  display: block; overflow: visible; height: auto; max-height: none; width: auto;
+  font: inherit; margin: 0 0 12px; padding: 5px;
+}
+body.mobile-touch #mobileReading summary { min-height: 48px; align-content: center; color: #ffda93; cursor: pointer; }
+body.mobile-touch #mobileReading details, body.mobile-touch #mobileReading #log div { padding: 6px 0; border-bottom: 1px solid #494438; }
+body.mobile-touch #mobileReading details :is(strong,span,small,h4) { font: inherit; display: block; white-space: normal; }
+body.mobile-touch #mobileReading details :is(strong,h4) { font-weight: bold; color: #f3cb81; }
+body.mobile-touch #mobileJourneyDialog #mobileJourneyCopy strong { display: block; color: #ffaf9e; padding: 12px 0; }
+body.mobile-touch #mobileJourneyDialog :is(p,.journey-choice span,#mobileFullscreenButton) { font: 15px/1.3 var(--mv-copy-font); }
+body.mobile-touch #mobileJourneyDialog { overscroll-behavior: contain; touch-action: pan-y; }
+
+/* Mobile dialogs share a fixed heading and actions. Only the middle track pans.
+   Layered sizing takes precedence over legacy HD card-specific dimensions. */
+@layer touchSheets {
+  body.mobile-touch :is(#screenOverlay.visible, .ranked-v3-overlay:not([hidden],[data-view=sync])) {
+    position: fixed !important;
+    inset: var(--sheet-top,0px) 0 auto !important;
+    width: 100% !important;
+    height: var(--sheet-height,100dvh) !important;
+    box-sizing: border-box !important;
+    padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+      max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)) !important;
+    overflow: hidden !important;
+    display: grid !important;
+    place-items: center !important;
+    grid-template: minmax(0,1fr) / minmax(0,1fr) !important;
+  }
+  body.mobile-touch [data-touch-sheet]::after { display: none !important; }
+  body.mobile-touch :is([data-touch-sheet], .ranked-v3-overlay:not(#screenOverlay,[data-view=sync]) > .ranked-v3-card) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    width: min(840px,100%) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: clamp(10px,2.1vmin,18px) !important;
+    border: 1px solid #85704b !important;
+    border-radius: 8px !important;
+    background: var(--mv-panel-bg) !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  body.mobile-touch :is(.touch-heading, .touch-actions, .ranked-v3-actions) {
+    flex: none !important;
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+  }
+  body.mobile-touch :is(.touch-scroll,.ranked-v3-overlay:not(#screenOverlay) .ranked-v3-body) {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    gap: 9px !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden auto !important;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 3px !important;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: #9d8257 #141719;
+  }
+  body.mobile-touch .touch-scroll > * { flex: none !important; min-width: 0 !important; }
+  body.mobile-touch :is(.touch-heading h2,.ranked-v3-title) {
+    margin: 0 !important;
+    font: 600 clamp(20px,5.6vw,27px)/1.16 var(--mv-title-font) !important;
+    color: #f3dfb2 !important;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  body.mobile-touch .touch-heading :is(p,.relic-draft-kicker) {
+    margin: 4px 0 !important;
+    color: #c8c0af !important;
+    font: 14px/1.25 var(--mv-copy-font) !important;
+    text-align: center;
+  }
+  body.mobile-touch :is(.touch-actions,.ranked-v3-actions) {
+    display: flex !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+  }
+  body.mobile-touch :is(.touch-actions,.ranked-v3-actions,.ranked-v3-body):empty { display: none !important; }
+  body.mobile-touch :is(.touch-action,.ranked-v3-button) {
+    flex: 1 1 0 !important;
+    display: grid !important;
+    place-content: center !important;
+    grid-template: auto / minmax(0,1fr) !important;
+    margin: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 48px !important;
+    padding: 8px !important;
+    background: var(--mv-metal-bg) !important;
+    border: 1px solid #756649 !important;
+    color: #efdcb5 !important;
+    text-align: center !important;
+    font: 600 15px/1.2 var(--mv-copy-font) !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    border-radius: 6px !important;
+    box-sizing: border-box;
+  }
+  body.mobile-touch :is(.touch-action,.ranked-v3-button):is(.touch-confirm,.primary,.camp-start-action-confirm,[data-hd-key="r"]) {
+    flex-grow: 1.65 !important;
+    background: var(--mv-selected-bg) !important;
+    border-color: #d3a661 !important;
+  }
+  body.mobile-touch .touch-confirm:disabled { filter: grayscale(1); opacity: .63; }
+  body.mobile-touch :is(.touch-scroll,.ranked-v3-body) :is(strong,small,span,em,p,h3,dd,dt) {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    text-overflow: clip !important;
+    font-size: 15px !important;
+    line-height: 1.3 !important;
+    -webkit-line-clamp: unset !important;
+    max-height: none !important;
+  }
+  body.mobile-touch .touch-scroll :is(.relic-draft-key,.overlay-menu-key,.pact-sanctum-key,.pact-sanctum-bind,
+    .forge-relic-action,.relic-exchange-key,.camp-revamp-key,.camp-revamp-tab-key,.death-requiem-key,
+    .relic-exchange-bulk [data-camp-key] > span,.camp-revamp-marker > span) {display:none !important;}
+  body.mobile-touch :is(.touch-scroll > [role=button],.touch-scroll > .overlay-menu-row,.ranked-v3-choice) {
+    display: flex !important;
+    position: relative !important;
+    inset: auto !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 55px !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 13px 10px !important;
+    margin: 0 !important;
+    text-align: left !important;
+    box-sizing: border-box !important;
+    background: var(--mv-metal-bg) !important;
+    border: 1px solid #5b5241 !important;
+    box-shadow: none !important;
+    border-radius: 6px !important;
+    transform: none !important;
+    touch-action: pan-y !important;
+  }
+  body.mobile-touch :is(.touch-option,.ranked-v3-choice,.touch-scroll > [role=button]) > div {
+    position: static !important;
+    min-width: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body.mobile-touch :is(.touch-option,.ranked-v3-choice,.camp-start-choice) img {
+    width: 42px !important; height: 42px !important; flex: none; object-fit: contain;
+  }
+  body.mobile-touch :is(.touch-scroll,.ranked-v3-body) :is(.relic-draft-choice-copy,.merchant-row-copy,.camp-revamp-copy,.merchant-buyback-copy,.forge-relic-copy) {
+    display: grid !important; flex: 1; gap: 5px !important; align-content: center !important; text-align:left !important;
+  }
+  body.mobile-touch :is(.touch-scroll,.ranked-v3-body) .relic-draft-choice-copy strong {
+    color: #f5dfb7 !important; font: 600 18px/1.2 var(--mv-title-font) !important;
+  }
+  body.mobile-touch :is(.touch-scroll,.ranked-v3-body) .relic-draft-rarity {
+    text-transform: uppercase; font-weight: 700; font-size: 13px !important;
+  }
+  body.mobile-touch :is(.touch-option[aria-pressed=true],.ranked-v3-choice[aria-selected=true],
+    .camp-start-choice.selected,.relic-exchange-row.selected,.overlay-menu-row.selected:not(.touch-option)) {
+    background: var(--mv-selected-bg) !important;
+    border-color: #e4bb70 !important;
+    box-shadow: inset 3px 0 #e4bb70 !important;
+  }
+  body.mobile-touch :is(.touch-option[aria-pressed=true],.ranked-v3-choice[aria-selected=true])::after {
+    content: '✓' !important;
+    display: block !important;
+    position: static !important;
+    background: none !important;
+    color: #ffda88; font-size: 20px; margin-left: auto;
+    width: auto !important; height: auto !important; flex: none;
+  }
+  body.mobile-touch .touch-scroll .relic-exchange-main { flex: 1; display:grid !important; gap: 4px; }
+  body.mobile-touch .touch-scroll .relic-exchange-main em { margin-left: 6px; }
+  body.mobile-touch .touch-scroll :is(.relic-exchange-summary,.relic-exchange-toolbar,.relic-exchange-bulk,.camp-revamp-stats,
+    .pact-sanctum-terms,.death-requiem-stats,.gameover-requiem-milestones) {
+    display: grid !important; grid-template-columns: repeat(auto-fit,minmax(min(100%,115px),1fr)) !important;
+    gap: 8px !important; height: auto !important; margin: 0 !important;
+  }
+  body.mobile-touch .touch-scroll .relic-exchange-toolbar {grid-template-columns: 1fr !important;}
+  body.mobile-touch .touch-scroll .relic-exchange-breakdown {display:none !important;}
+  body.mobile-touch .touch-scroll :is(.relic-exchange-bulk > div,.camp-revamp-tab) {min-height:48px !important;}
+  body.mobile-touch .touch-heading .camp-revamp-tabs { display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:4px; margin-top:6px; }
+  body.mobile-touch .touch-heading .camp-revamp-tab { min-width:0 !important; min-height:48px !important; padding: 3px !important; font-size:14px !important; }
+  body.mobile-touch .touch-heading :is(.camp-revamp-tab-key,.camp-revamp-tab img) {display:none !important;}
+  body.mobile-touch .touch-scroll :is(.gameover-requiem-ledger,.gameover-requiem-record,.tutorial-sections,.gameover-requiem-details,.death-requiem-summary,.name-modal-wrap) {
+    height:auto !important; min-height:0 !important; overflow:visible !important; max-height:none !important; margin:0 !important;
+  }
+  body.mobile-touch .touch-scroll .gameover-requiem-ledger {display:grid !important;grid-template-columns:1fr !important;gap:12px;}
+  body.mobile-touch .touch-scroll .gameover-requiem-score strong {font-size:26px !important;color:#ffda88;}
+  body.mobile-touch .touch-scroll .touch-cost {font-size:20px !important;color:#f5bc90; text-align:center;}
+  body.mobile-touch .touch-scroll #nameInput {font-size:18px !important;width:100% !important;min-height:48px;box-sizing:border-box;}
+  body.mobile-touch .touch-scroll .forge-relic-name {display:flex !important;gap:8px;flex-wrap:wrap;}
+  body.mobile-touch .touch-scroll .pact-sanctum-copy {flex:1;}
+  body.mobile-touch .touch-scroll :is(.pact-sanctum-term,.pact-sanctum-current) {height:auto !important;min-height:0 !important;padding:6px !important;}
+  body.mobile-touch .touch-scroll .pact-sanctum-seal {display:none !important;}
+  body.mobile-touch .touch-scroll .pact-sanctum-terms {grid-template-columns:1fr 1fr !important;}
+  body.mobile-touch .touch-scroll .pact-sanctum-copy h3 {font-size:19px !important;}
+  body.mobile-touch .touch-scroll .camp-start-choice > em {position:static !important;margin-left:auto;}
+  body.mobile-touch .touch-scroll .camp-start-choice-copy {min-width:0 !important;}
+  body.mobile-touch .touch-scroll .touch-section {color:#ebc488;margin:8px 0 0;}
+  body.mobile-touch .touch-scroll .overlay-menu-row:not(.merchant-row) > div:not(.overlay-menu-key) {width:100%; min-width:0;}
+  body.mobile-touch :is(.touch-scroll,.touch-actions,.ranked-v3-overlay) :focus-visible {outline:2px solid #f9d189 !important;outline-offset:-3px !important;}
+  body.mobile-touch .ranked-v3-choice-list {display:grid !important;grid-template-columns:1fr !important;gap:9px !important;height:auto !important;overflow:visible !important;}
+  body.mobile-touch .ranked-v3-choice:not(.ranked-v3-choice-relic) {flex-direction:column !important; align-items:start !important;}
+  body.mobile-touch .ranked-v3-choice .relic-draft-key {display:none !important;}
+  body.mobile-touch .ranked-v3-overlay:not(#screenOverlay) .ranked-v3-status {font-size:15px !important;line-height:1.25 !important;margin:0 !important;}
+  body.mobile-touch .ranked-v3-card-menu .ranked-v3-actions {flex-direction:column !important;overflow-y:auto !important;flex-shrink:1 !important;}
+  @media(min-width:740px) {
+    body#dungeonApp.mobile-touch :is(.touch-three,.touch-depths,.ranked-v3-choice-list:has(> :nth-child(3):last-child)) {
+      display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+      align-items:stretch !important;grid-auto-rows:max-content !important;
+    }
+    body.mobile-touch :is(.touch-three > .touch-option,.ranked-v3-choice-list:has(> :nth-child(3):last-child) .ranked-v3-choice) {
+      flex-direction:column !important;align-items:flex-start !important; gap:4px !important;
+    }
+  }
+  @media(max-height:440px) {
+    body.mobile-touch :is(.touch-heading .relic-draft-kicker,.ranked-v3-eyebrow) {display:none !important;}
+    body.mobile-touch :is([data-touch-sheet],.ranked-v3-card) {gap:5px !important;padding:8px !important;}
+    body.mobile-touch .touch-heading h2 {font-size:20px !important;}
+  }
+}
+
+@layer touchSheets {
+  body.mobile-touch .touch-scroll :is(.camp-revamp-row,.merchant-row) :is(small,.merchant-row-copy span,.merchant-buyback-copy span) {color:#ced0ca !important;}
+  body.mobile-touch :is(.touch-option,.camp-revamp-row)[aria-disabled=true] {opacity:.72 !important;}
+  body.mobile-touch [data-touch-sheet] .touch-scroll > .relic-exchange-summary {grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+  body.mobile-touch .touch-scroll .relic-exchange-summary :is(small,span) {font-size:13px !important;}
+  body.mobile-touch .touch-scroll .touch-option:not([aria-pressed=true]):not(:focus-visible) {outline:none !important;}
+  body.mobile-touch .touch-scroll .merchant-row :is(.merchant-buyback-action,.merchant-row-action) {min-width:60px !important;flex:0 0 64px; text-align:right;}
+  body.mobile-touch .touch-scroll .merchant-row :is(.merchant-buyback-copy,.merchant-row-copy) {width:auto !important;flex:1 1 0 !important;}
+  body.mobile-touch .touch-scroll .overlay-menu-row:not(.merchant-row) :is(span,.overlay-menu-desc) {
+    display:block !important; color:#c6c5bd !important; margin-top:4px;
+  }
+  body.mobile-touch .touch-scroll .overlay-menu-row:not(.merchant-row) br {display:none !important;}
+  body.mobile-touch .touch-scroll .merchant-row img {width:34px !important;height:34px !important;}
+  body.mobile-touch .touch-scroll :is(.tutorial-text,.tutorial-text strong,.overlay-menu-row strong) {font-size:15px !important;line-height:1.35 !important;}
+  body.mobile-touch .touch-heading .overlay-sub {font-size:14px !important;}
+  body.mobile-touch #screenOverlay .touch-scroll > .camp-start-choice {grid-column:auto !important;grid-row:auto !important;}
+  body.mobile-touch .touch-scroll > .relic-draft-choice {grid-column:auto !important;grid-row:auto !important;}
+  body.mobile-touch :is(.touch-scroll,.ranked-v3-overlay) :is(.ranked-v3-reference-plate,
+    .ranked-v3-reference-plate-overlay,.ranked-v3-inspect-loadout,.ranked-v3-inspect-chronicle,
+    .ranked-v3-leaderboard-ledger,.ranked-v3-leaderboard-ledger-rows,[data-practice-record-archive]) {
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:visible !important;
+    width:100% !important;
+    max-width:100% !important;
+    position:static !important;
+    box-sizing:border-box !important;
+    transform:none !important;
+    aspect-ratio:auto !important;
+  }
+  body.mobile-touch .ranked-v3-overlay .ranked-v3-reference-plate-overlay {display:grid !important;grid-template-columns:1fr !important;gap:12px !important;}
+  body.mobile-touch .ranked-v3-overlay :is(.ranked-v3-reference-plate-art,.ranked-v3-inspect-equipment-slot[aria-hidden=true]) {display:none !important;}
+  body.mobile-touch .ranked-v3-overlay .ranked-v3-inspect-chronicle-row {
+    display:flex !important;align-items:center;justify-content:space-between;gap:8px;
+    min-height:48px !important;height:auto !important;
+  }
+  body.mobile-touch .ranked-v3-overlay :is(.ranked-v3-inspect-mutators,.ranked-v3-leaderboard-details-button,.record-archive-name,
+    .ranked-v3-inspect-back,.ranked-v3-leaderboard-page-control,.ranked-v3-leaderboard-close) {
+    font:600 15px/1.26 var(--mv-copy-font) !important;
+    white-space:normal !important;overflow-wrap:anywhere;min-width:48px !important;min-height:48px !important;
+    color:#f1ddba !important;max-width:100% !important;
+  }
+  body.mobile-touch .ranked-v3-overlay .ranked-v3-inspect-mutators {
+    background:#27241f !important;border:1px solid #aa8b5e !important;padding:6px 12px;
+  }
+  body.mobile-touch .ranked-v3-overlay .ranked-v3-inspect-tooltip:not([hidden]) {
+    display:block !important;position:static !important;width:100% !important;max-width:none !important;
+    font:15px/1.4 var(--mv-copy-font) !important;padding:12px !important;box-sizing:border-box;
+    background:#231f19 !important;color:#ffdfad !important;white-space:normal !important;overflow-wrap:anywhere;
+  }
+  body.mobile-touch .ranked-v3-overlay .ranked-v3-inspect-player {overflow-wrap:anywhere;white-space:normal !important;}
+  @media(max-width:365px) {
+    body.mobile-touch .touch-heading .camp-revamp-tab {font-size:12px !important;letter-spacing:0 !important;}
+    body.mobile-touch .touch-scroll .merchant-row img {display:none !important;}
+  }
+}
+
+/* Replace absolute desktop record coordinates with a flow layout in both orientations. */
+@layer touchSheets {
+  body.mobile-touch .ranked-v3-reference-plate-overlay :is(section,nav,header,article,div,p,h3,span,button) {
+    position:static !important; inset:auto !important; transform:none !important;
+    min-width:0 !important; height:auto !important; max-height:none !important;
+    margin:0 !important; box-sizing:border-box !important; aspect-ratio:auto !important;
+    pointer-events:auto !important; visibility:visible !important;
+    white-space:normal !important; overflow-wrap:anywhere; text-indent:0 !important;
+  }
+  body.mobile-touch .ranked-v3-reference-plate-overlay :is(section,header,nav,article,div) {
+    width:100% !important; overflow:visible !important; grid-area:auto !important;
+    padding:0 !important;
+  }
+  body.mobile-touch .ranked-v3-reference-plate-overlay :is(.ranked-v3-leaderboard-columns,.ranked-v3-rank-label,[aria-hidden=true][data-record-layout]),
+  body.mobile-touch .record-archive-shell .ranked-v3-leaderboard-close,
+  body.mobile-touch .ranked-v3-reference-plate-overlay [data-record-tooltip]::after {display:none !important;}
+  body.mobile-touch .ranked-v3-reference-plate-overlay :is(.ranked-v3-leaderboard-podium,.ranked-v3-leaderboard-ledger-rows,
+    .ranked-v3-leaderboard-ledger,.ranked-v3-inspect-header,.ranked-v3-inspect-loadout,.ranked-v3-inspect-terminal,.ranked-v3-inspect-chronicle-rows) {
+    display:grid !important;grid-template: auto / minmax(0,1fr) !important;grid-auto-rows:auto !important;gap:8px !important;
+  }
+  body.mobile-touch .ranked-v3-reference-plate-overlay .ranked-v3-leaderboard-row:not([aria-hidden=true]) {
+    display:grid !important;grid-template:auto auto / 1fr 1fr !important;grid-auto-rows:auto !important;
+    gap:4px 8px !important;padding:9px !important;border:1px solid #62533d !important;
+    background:var(--mv-metal-bg) !important;
+  }
+  body.mobile-touch .ranked-v3-reference-plate-overlay :is(.ranked-v3-leaderboard-slot-identity,.ranked-v3-podium-meta,.ranked-v3-leaderboard-pager) {
+    display:flex !important;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;
+  }
+  body.mobile-touch .ranked-v3-reference-plate-overlay :is(.ranked-v3-leaderboard-slot-identity,.ranked-v3-podium-meta,.ranked-v3-leaderboard-details-button) {
+    grid-column:1 / -1 !important;
+  }
+  body.mobile-touch .ranked-v3-reference-plate-overlay .ranked-v3-leaderboard-row > .ranked-v3-leaderboard-score {
+    grid-column:1 / -1 !important;text-align:center;color:#efc674 !important;
+  }
+  body.mobile-touch .ranked-v3-reference-plate-overlay :is(span,p,h3) {width:auto !important;font-size:15px !important;line-height:1.35 !important;}
+  body.mobile-touch .ranked-v3-reference-plate-overlay button {
+    border:1px solid #80653f !important;border-radius:5px !important;background:#211e18 !important;
+    width:auto !important;min-width:48px !important;min-height:48px !important;padding:8px !important;
+  }
+  body.mobile-touch .ranked-v3-reference-plate-overlay .record-archive-name {flex:1;background:transparent !important;border-color:transparent !important;}
+  body.mobile-touch .ranked-v3-reference-plate-overlay .ranked-v3-leaderboard-pager {gap:6px; margin-block:8px !important;}
+  body.mobile-touch .ranked-v3-reference-plate-overlay [data-record-layout=ledger] > .ranked-v3-leaderboard-depth::before {content:'Depth ';}
+  body.mobile-touch .ranked-v3-reference-plate-overlay [data-record-layout=ledger] > .ranked-v3-leaderboard-gold::before {content:'Gold ';}
+  body.mobile-touch .ranked-v3-reference-plate-overlay .ranked-v3-inspect-header {
+    background:none !important; padding:8px !important; border:1px solid #6c5536 !important;
+  }
+  body.mobile-touch .ranked-v3-reference-plate-overlay .ranked-v3-inspect-header :is(span,strong) {margin-inline:3px !important;}
+  body.mobile-touch .ranked-v3-reference-plate-overlay .ranked-v3-inspect-chronicle-row {padding:6px 10px !important;}
+  body.mobile-touch .ranked-v3-reference-plate-overlay .ranked-v3-inspect-equipment {
+    display:grid !important;grid-template: auto / repeat(auto-fit,minmax(60px,1fr)) !important;gap:8px;
+  }
+  body.mobile-touch .ranked-v3-reference-plate-overlay .ranked-v3-inspect-equipment-slot {min-height:56px !important;display:grid;place-items:center;}
+  body.mobile-touch .ranked-v3-reference-plate-overlay .ranked-v3-inspect-equipment-icon {width:52px !important;height:52px !important;}
+  @media(min-width:650px) {
+    body.mobile-touch .ranked-v3-reference-plate-overlay .ranked-v3-leaderboard-podium {grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+    body.mobile-touch .ranked-v3-reference-plate-overlay .ranked-v3-leaderboard-ledger-rows {grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+  }
+}
+
+/* M5. Paint the existing touch grid without resizing any hit targets. */
+body#dungeonApp.mobile-touch #gameApp .layout-track > .board {
+  --iron: conic-gradient(from 25deg,#29251e,#b38a4a,#403931 18%,#161515 36%,#afa08a 48%,#443120 58%,#60513a 71%,#e0c591 83%,#29251e);
+  --ink: 0 2px 2px #000, 0 0 4px #000;
+  background:
+    linear-gradient(90deg, #0009, transparent 10%, transparent 90%, #0009),
+    radial-gradient(ellipse at 50% 32%,#493c281c,#040405ab 95%),
+    var(--mg-panel-texture, url("assets/hd/ui/abyssal-gothic/panel-texture.png")) center / 285px #0e0e0e;
+  box-shadow: inset 0 0 0 1px #66553c, inset 0 0 0 3px #090909, inset 0 0 28px #000;
+  text-shadow: var(--ink);
+}
+body.mobile-touch #gameApp .room-stage::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  z-index: 1;
+  border: 0 solid transparent;
+  border-image: var(--mg-board-frame) 96 / clamp(9px,3.8vmin,18px);
+  filter: brightness(1.45) drop-shadow(0 1px 2px #000);
+}
+body.mobile-touch #gameApp #mobileDepthValue {
+  color: #ffe4ab;
+  letter-spacing: .045em;
+  font-variant: small-caps;
+}
+body.mobile-touch #gameApp #mobileRoomValue {color: #cdc4b1;}
+body.mobile-touch #gameApp .mobile-hud-gold {color: #ffda7d;}
+body.mobile-touch #gameApp #mobileHpMeter {
+  border-radius: 2px;
+  border: 1px solid #bba273;
+  background:
+    linear-gradient(#ffffff35,transparent 30%, #0002 50%, #0007 90%, #f6bd782e),
+    linear-gradient(90deg,#bd2d24 var(--meter-fill),#1a0c0c var(--meter-fill));
+  box-shadow: 0 0 0 1px #080604, inset 0 0 3px 1px #150304;
+  color: #fff3de;
+  text-shadow: 0 1px 2px #300;
+}
+body.mobile-touch.mobile-low-health #gameApp #mobileHpMeter {
+  border-color: #ff998b;
+  box-shadow: 0 0 8px #f2352180, inset 0 0 4px #170000;
+}
+body.mobile-touch #gameApp .board #mobileLogButton {
+  background: linear-gradient(#0909079c,#0b0a09b3),var(--mv-metal-bg);
+  border-image: var(--mv-frame) 90 / 9px;
+  border-radius: 0;
+  padding-inline: 10px;
+  row-gap: 1px;
+  text-shadow: var(--ink);
+}
+body.mobile-touch #gameApp .board:not(.combat-stacked) #mobileLogButton {
+  border-image-width: 6px;
+  line-height: 1.02;
+}
+body.mobile-touch #gameApp #mobileLogButton strong {
+  font: bold 14px var(--mv-title-font);
+  color: #e8c581;
+}
+body.mobile-touch #gameApp .mobile-context #mobileHint {
+  color: #e4d7bf;
+  border-image: linear-gradient(90deg, transparent,#aa8654,transparent) 1;
+}
+body.mobile-touch #gameApp .board :is(#mobileDetailsButton,#mobileMenuButton,#mobileLookButton,#mbtnE,#mbtnR),
+body.mobile-touch #mobileJourneyDialog .mobile-reading-head button {
+  border-radius: 3px;
+  border: 1px solid transparent;
+  background: linear-gradient(#aea08421,#01020355 54%,#02030399),var(--mv-metal-bg);
+  border-image: var(--mv-frame) 92 / 9px;
+  box-shadow: inset 0 0 8px #000,0 2px 4px #0009;
+  color: #f3deb1;
+  text-shadow: 0 1px 2px #000;
+  font: bold 13px/1.1 var(--mv-title-font);
+}
+body.mobile-touch #gameApp .board #mbtnE,
+body.mobile-touch #mobileJourneyDialog .mobile-reading-head [aria-pressed=true] {
+  background: var(--mv-selected-bg);
+  box-shadow: inset 0 0 13px #faac3a66,0 0 6px #9a641659;
+  color: #fff1bd;
+}
+
+/* The four directions remain separate buttons on one forged plate. */
+body.mobile-touch #gameApp .mobile-dpad {
+  background: url('assets/hd/ui/mobile/gothic/gothic-dpad-plate.png') center / 110% 110% no-repeat;
+  filter: drop-shadow(0 3px 3px #000);
+}
+body.mobile-touch #gameApp .mobile-dpad .dpad-center {background: none;}
+body.mobile-touch #gameApp .board .mobile-dpad .dpad-btn {
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+}
+/* Recessed sockets, separate glass colours and raised counters. */
+body.mobile-touch #gameApp .board #mobileActionDock .mact-btn {
+  --glow: #63baff;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  isolation: isolate;
+}
+body.mobile-touch #gameApp #mobileActionDock #mbtnX {--glow:#cc76ff;}
+body.mobile-touch #gameApp #mobileActionDock #mbtnC {--glow:#ffaa4e;}
+body.mobile-touch #gameApp #mobileActionDock #mbtnF {--glow:#ff3833;}
+body.mobile-touch #gameApp #mobileActionDock #mbtnG {--glow:#4be5c8;}
+body.mobile-touch #gameApp #mobileActionDock .mact-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 4%,#ffe8ae 1%,#694924 2%,transparent 3%),
+    radial-gradient(circle at 50% 96%,#ffe8ae 1%,#694924 2%,transparent 3%),
+    radial-gradient(circle at 4% 50%,#ffe8ae 1%,#694924 2%,transparent 3%),
+    radial-gradient(circle at 96% 50%,#ffe8ae 1%,#694924 2%,transparent 3%),
+    radial-gradient(circle,#040508 59%,#0d0e0f 61%,#030302 63%,transparent 64%),var(--rim);
+  box-shadow: 0 0 0 1px #090909,0 3px 5px #000,inset 0 0 2px #ffdfa8;
 }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mobile-action-copy strong {
-  font-size: clamp(11px, calc(var(--mv-action-size) * .14), 14px) !important; letter-spacing: -.025em;
+body.mobile-touch #gameApp .board #mobileActionDock .mact-btn img {
+  width: 87%;
+  height: 87%;
+  border-radius: 50%;
+  filter: brightness(1.38) saturate(1.24);
+  pointer-events: none;
 }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mobile-action-copy small { font-size: clamp(11px, calc(var(--mv-action-size) * .13), 12px) !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnZ { bottom: calc(var(--mv-control-bottom) + (var(--mv-skill-size) + var(--mv-skill-gap)) * 2) !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnX { bottom: calc(var(--mv-control-bottom) + var(--mv-skill-size) + var(--mv-skill-gap)) !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock :is(#mbtnF,#mbtnG) {
-  --mv-action-size: var(--mv-consumable-size); bottom: var(--mv-consumable-bottom) !important;
+body.mobile-touch #gameApp .board #mobileActionDock .mact-btn::before {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: inset 0 0 9px var(--glow), 0 0 4px var(--glow);
+  opacity: .48;
+  z-index: 1;
 }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnF { left: calc(var(--mv-right-center) - var(--mv-consumable-size) - 6px) !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnG { left: calc(var(--mv-right-center) + 6px) !important; }
-body#dungeonApp.mobile-touch #gameApp .mobile-dpad {
-  right: calc(100vw - var(--mv-right-center) - var(--mv-pad-size) / 2) !important; bottom: var(--mv-pad-bottom) !important;
+body.mobile-touch #gameApp .board #mobileActionDock .mact-btn[aria-disabled=true] img {
+  opacity: .62;
+  filter: saturate(.4);
 }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnE {
-  --mv-action-size: var(--mv-cell); left: calc(var(--mv-right-center) - var(--mv-cell) / 2) !important;
-  bottom: calc(var(--mv-pad-bottom) + var(--mv-cell) + 2px) !important; padding: 2px !important;
-  background: var(--mv-selected-bg) !important; border-color: #c4aa6b !important;
+body.mobile-touch #gameApp .board #mobileActionDock #mbtnF:not(.is-empty)[aria-disabled=true] img {
+  filter: brightness(1.54) saturate(1.08);
+  opacity: .91;
 }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnE .mobile-action-copy strong { font-size: 10px !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnE .mobile-action-copy small { display: none !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn.is-armed { box-shadow: inset 0 0 0 2px #070909, inset 0 0 16px #327fa166, 0 0 10px #55bdfaa0 !important; border-color: #7bc5e4 !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn.is-active { box-shadow: inset 0 0 0 2px #070909, inset 0 0 16px #a8752e77, 0 0 9px #d8b56b66 !important; border-color: #c6a05e !important; }
-body#dungeonApp.mobile-touch #gameApp #mobileActionDock .mact-btn.is-pressed { box-shadow: inset 0 0 14px #dbc08880, 0 0 7px #d8b56b66 !important; }
-@media (orientation: landscape) and (max-height: 340px) {
-  body#dungeonApp.mobile-touch {
-    --mv-cell: 44px; --mv-pad-bottom: calc(12px + var(--mv-safe-b)); --mv-consumable-size: 64px;
-    --mv-skill-size: min(72px, calc((var(--mv-left-zone) - var(--mv-safe-l) - 12px - var(--mv-skill-gap)) / 2));
-    --mv-consumable-bottom: calc(var(--mv-pad-bottom) + var(--mv-pad-size) + 12px);
+body.mobile-touch #gameApp #mobileActionDock .mact-btn:is(.is-cooling,.is-empty)::before {opacity: .12;}
+body.mobile-touch #gameApp .board #mobileActionDock .mact-btn.is-empty[aria-disabled=true] img {filter: grayscale(.85) brightness(.95);}
+body.mobile-touch #gameApp #mobileActionDock .mobile-action-copy {
+  z-index: 2;
+  bottom: 0;
+  right: 0;
+  border-color: #ba9b67;
+  border-radius: 3px;
+  background: linear-gradient(#352817,#100e0b);
+  box-shadow: 0 1px 3px #000;
+  color: #ffe7b0;
+}
+body.mobile-touch #gameApp .board #mobileLookButton[aria-pressed=true] {
+  box-shadow: inset 0 0 15px #fca52b91,0 0 8px #ffcf69;
+  outline: 2px solid #ffe297;
+  outline-offset: -2px;
+}
+body.mobile-touch #gameApp .board button.is-pressed {filter: brightness(1.45);}
+
+/* Match the desktop gate and its metalwork without covering the scroll area. */
+@layer touchSheets {
+  body.mobile-touch #screenOverlay.visible:has(.overlay-card-main-menu:not(.overlay-card-pause-menu)) {
+    background: linear-gradient(transparent 10%,#030304 70%),url('assets/hd/ui/boot/abyssal-gate.png') 45% -12dvh / auto 60dvh no-repeat #030304 !important;
   }
-  body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnZ { left: calc(var(--mv-left-center) - var(--mv-skill-size) - var(--mv-skill-gap) / 2) !important; bottom: calc(var(--mv-control-bottom) + var(--mv-skill-size) + var(--mv-skill-gap)) !important; }
-  body#dungeonApp.mobile-touch #gameApp #mobileActionDock #mbtnX { left: calc(var(--mv-left-center) + var(--mv-skill-gap) / 2) !important; }
-}
-@media (orientation: portrait) {
-  body#dungeonApp.mobile-touch {
-    --mv-left-zone: 50vw; --mv-right-zone: 50vw; --mv-skill-size: 100px;
-    --mv-pad-bottom: calc(24px + var(--mv-safe-b));
+  body.mobile-touch #screenOverlay .overlay-card[data-touch-sheet] {
+    border-image: var(--mv-frame) 96 / 12px !important;
+    border-radius: 0 !important;
+  }
+  body.mobile-touch #screenOverlay .touch-scroll > :is(.overlay-menu-row,.touch-option),
+  body.mobile-touch #screenOverlay .touch-action {
+    border-image: var(--mv-frame) 90 / 8px !important;
+    border-radius: 0 !important;
+  }
+  body.mobile-touch #screenOverlay .overlay-card-main-menu[data-touch-sheet] {
+    width: min(96vw,440px) !important;
+    padding: 30px 16px 22px !important;
+    background: linear-gradient(#06060896,#050506ce), var(--mv-metal-bg) !important;
+    border-image: url('assets/hd/ui/abyssal-gothic/menu-frame.png') 16% 14% / 36px 21px !important;
+    box-shadow: 0 12px 40px #000 !important;
+  }
+  body.mobile-touch #screenOverlay .overlay-card-main-menu .touch-heading h2 {
+    color: #ffe4ad !important;
+    letter-spacing: .085em;
+    text-shadow: 0 2px 3px #000;
+  }
+  body.mobile-touch #screenOverlay .overlay-card-main-menu .overlay-menu-row {
+    background: linear-gradient(110deg,#403b3342,#07090bcc),var(--mv-metal-bg) !important;
+    padding: 10px 14px !important;
+    border-image: var(--mv-frame) 94 / 11px !important;
+  }
+  body.mobile-touch #screenOverlay .overlay-card-main-menu .overlay-menu-row strong {
+    font-family: var(--mv-title-font) !important;
+    color: #ffe5b6 !important;
+  }
+  body.mobile-touch #screenOverlay .overlay-card-main-menu .overlay-menu-row:is(.hd-nav-selected,:active) {
+    background: var(--mv-selected-bg) !important;
+    box-shadow: inset 0 0 16px #db943755 !important;
+  }
+  @media (orientation: portrait) {
+    body.mobile-touch #screenOverlay .overlay-card-main-menu:not(.overlay-card-pause-menu) {
+      align-self: end !important;
+      max-height: min(100%,max(466px,77dvh)) !important;
+      margin-bottom: min(4dvh,max(0px,100dvh - 670px)) !important;
+    }
+  }
+  @media (orientation: landscape) {
+    body.mobile-touch #screenOverlay.visible:has(.overlay-card-main-menu:not(.overlay-card-pause-menu)) {
+      background: linear-gradient(90deg,transparent 25%,#020303 72%),url('assets/hd/ui/boot/abyssal-gate.png') -23vw center / auto 110dvh no-repeat #030304 !important;
+    }
+    body.mobile-touch #screenOverlay .overlay-card-main-menu:not(.overlay-card-pause-menu) .touch-scroll > .overlay-sub {display:none !important;}
+    body.mobile-touch #screenOverlay .overlay-card-pause-menu .touch-scroll > .overlay-sub {grid-column:1 / -1;}
+    body.mobile-touch #screenOverlay .overlay-card-main-menu .touch-scroll > .overlay-menu-row span {
+      font-size: 14px !important;
+      line-height: 1.18 !important;
+    }
+    body.mobile-touch #screenOverlay .overlay-card-main-menu .touch-scroll {
+      display: grid !important;
+      grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+      grid-auto-rows: max-content;
+      align-content: start;
+      gap: 5px !important;
+    }
+    body.mobile-touch #screenOverlay .overlay-card-main-menu .overlay-menu-row {
+      padding: 10px 12px !important;
+    }
+    body.mobile-touch #screenOverlay .overlay-card-main-menu[data-touch-sheet] {
+      justify-self: end !important;
+      width: min(68vw,660px) !important;
+      padding-block: 22px !important;
+      border-image-width: 24px 18px !important;
+    }
   }
 }
-@media (orientation: portrait) and (max-height: 700px) {
-  body#dungeonApp.mobile-touch { --mv-skill-size: 72px; --mv-consumable-size: min(74px, calc((var(--mv-right-zone) - var(--mv-safe-r) - 28px) / 2)); --mv-pad-bottom: calc(18px + var(--mv-safe-b)); }
-  body#dungeonApp.mobile-touch #gameApp .layout-track > .board { padding-bottom: calc(250px + var(--mv-safe-b)) !important; }
+
+/* M6. Insets and decorations are internal to the established thumb grid. */
+body.mobile-touch #gameApp .board {
+  --bevel: linear-gradient(180deg,#cab68b,#564635 12%,#211e1a 33%,#090908 67%,#695239 92%,#dbbf87);
+  --plaque: linear-gradient(#48413344, #0b09068c),var(--mv-metal-bg);
+  --coin: url("assets/hd/ui/leaderboard/skull-medallion-gold.png");
 }
+body.mobile-touch #gameApp .board .mobile-command-location {
+  position: relative;
+  padding-left: clamp(32px,9vw,46px);
+  text-shadow: 0 2px 2px #000;
+  background: linear-gradient(90deg,transparent 4%,#7d5e2526 20%,transparent 84%);
+}
+body.mobile-touch #gameApp .board .mobile-command-location::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: clamp(28px,8vw,40px);
+  background: url('assets/hd/ui/leaderboard/skull-medallion-silver.png') center / contain no-repeat;
+  filter: sepia(.35) drop-shadow(0 2px 2px #000);
+}
+body.mobile-touch #gameApp .board .mobile-command-location::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px 4px;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,#bc995e 28%,transparent 93%);
+}
+body.mobile-touch #gameApp .board .mobile-hud-gold {
+  align-items: center;
+  font: bold 15px var(--mv-title-font);
+  text-shadow: 0 2px 2px black;
+}
+body.mobile-touch #gameApp .mobile-hud-gold span {
+  width: 18px;
+  height: 18px;
+  font-size: 0;
+  background: var(--coin) center / contain no-repeat;
+}
+body.mobile-touch #gameApp .board #mobileHud {
+  border-radius: 2px;
+  background: linear-gradient(90deg,#09090977,#0009,#08080866);
+  box-shadow: 0 1px #77624566,0 -1px #73604655;
+  padding-inline-end: 3px;
+  font-size: clamp(12px,3.55vw,14px);
+}
+body.mobile-touch #gameApp .board #mobileHpMeter {
+  position: relative;
+  padding-inline: 9px;
+  border-color: #b49b66;
+  justify-content: center;
+  background:
+    linear-gradient(#ffe8c844,#f798770e 35%,#39020544 50%,#17020077 80%,#ffc67717),
+    linear-gradient(90deg,#c02d1e var(--meter-fill),#240d0d var(--meter-fill));
+}
+body.mobile-touch #gameApp #mobileHpMeter::before,
+body.mobile-touch #gameApp #mobileHpMeter::after {
+  content:"";
+  position:absolute;
+  inset: -2px auto -2px -2px;
+  width: 8px;
+  background: var(--bevel);
+  clip-path: polygon(0 0,100% 0,50% 30%,100% 50%,50% 70%,100% 100%,0 100%);
+}
+body.mobile-touch #gameApp #mobileHpMeter::after {left:auto;right:-2px;transform:scaleX(-1);}
+body.mobile-touch #gameApp #mobileShieldMeter::before,
+body.mobile-touch #gameApp #mobileBarrierMeter::before {
+  content:"";
+  width: 19px;
+  height: 19px;
+  background: url('assets/hd/ui/status/shield.png') center / contain no-repeat;
+  filter: brightness(1.5) sepia(.65);
+}
+body.mobile-touch #gameApp #mobileBarrierMeter::before {
+  background-image:url('assets/hd/ui/status/barrier.png');
+  filter: brightness(1.35);
+}
+body.mobile-touch #gameApp #mobileHud :is(#mobileShieldMeter,#mobileBarrierMeter) > span:first-child,
+body.mobile-touch #gameApp #mobileFuryMeter > span:first-of-type {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+body.mobile-touch #gameApp #mobileHud #mobileFuryMeter > img {
+  display:block;
+  width:18px;
+  height:18px;
+}
+body.mobile-touch #gameApp #mobileHud #mobileFuryMeter .mobile-fury-meter-track {
+  display:flex;
+  gap:1px;
+  align-items:center;
+}
+body.mobile-touch #gameApp .mobile-fury-meter-track i {
+  width:7px;
+  height:15px;
+  clip-path:polygon(50% 0,100% 38%,68% 88%,50% 100%,32% 88%,0 38%);
+  background:linear-gradient(90deg,#978267,#41291c 49%,#80624c 50%,#302219);
+}
+body.mobile-touch #gameApp .mobile-fury-meter-track .lit {
+  background:linear-gradient(90deg,#ed540d,#ffe4a8 49%,#ffb22e 50%,#ee4109);
+}
+body.mobile-touch #gameApp .board.combat-wide #mobileHud {font-size:13px;}
+body.mobile-touch #gameApp .combat-wide #mobileHud > div:not(#mobileHpMeter) {justify-content:center;}
+body.mobile-touch #gameApp .combat-wide .mobile-command-location {padding-left:34px;}
+body.mobile-touch #gameApp .combat-wide .mobile-command-location::before {width:30px;}
+@media (max-width: 364px), (orientation: landscape) and (max-width: 739px) {
+  body.mobile-touch #gameApp .board .mobile-command-location {padding-left:0;}
+  body.mobile-touch #gameApp .board .mobile-command-location::before,
+  body.mobile-touch #gameApp #mobileHud #mobileFuryMeter > img {display:none;}
+  body.mobile-touch #gameApp #mobileHud #mobileFuryMeter .mobile-fury-meter-track i {width:5px;}
+  body.mobile-touch #gameApp .board .mobile-hud-gold {font-size:13px;}
+}
+body.mobile-touch #gameApp .board.combat-narrow .mobile-command-location {padding-left:0;}
+body.mobile-touch #gameApp .board.combat-narrow .mobile-command-location::before,
+body.mobile-touch #gameApp .board.combat-narrow #mobileHud #mobileFuryMeter > img,
+body.mobile-touch #gameApp .board #mobileHud.dense-meters #mobileFuryMeter > img {display:none;}
+body.mobile-touch #gameApp .board.combat-wide #mobileDepthValue {font-size:clamp(17px,2.2vw,24px);}
+body.mobile-touch #gameApp .board.combat-narrow #mobileDepthValue {font-size:17px;}
+body.mobile-touch #gameApp .board.combat-narrow .mobile-hud-gold {font-size:13px;}
+body.mobile-touch #gameApp .board #mobileHud.dense-meters {font-size:12px;}
+body.mobile-touch #gameApp #mobileHud.dense-meters #mobileFuryMeter .mobile-fury-meter-track i {width:4px;}
+body.mobile-touch #gameApp .board #mobileHud.dense-meters > div {gap:1px;}
+body.mobile-touch #gameApp .board :is(#mobileDetailsButton,#mobileMenuButton,#mobileLookButton):not([hidden]) {
+  display:grid;
+  grid-template-rows:16px 14px;
+  align-content:center;
+  gap:1px;
+  font: bold 12px/1 var(--mv-title-font);
+}
+body.mobile-touch #gameApp .board :is(#mobileDetailsButton,#mobileMenuButton,#mobileLookButton)::before {
+  content:"";
+  width:18px;
+  height:15px;
+  background:linear-gradient(#fff0b8,#c08f47);
+  clip-path:polygon(0 0,100% 0,100% 15%,0 15%,0 42%,100% 42%,100% 58%,0 58%,0 85%,100% 85%,100% 100%,0 100%);
+}
+body.mobile-touch #gameApp .board #mobileDetailsButton::before {
+  clip-path:polygon(0 100%,0 55%,22% 55%,22% 100%,38% 100%,38% 27%,60% 27%,60% 100%,77% 100%,77% 0,100% 0,100% 100%);
+}
+body.mobile-touch #gameApp .board #mobileLookButton::before {
+  height:13px;
+  border-radius:85% 12%;
+  transform:rotate(45deg);
+  width:14px;
+  clip-path:none;
+  background:radial-gradient(circle,#fff6c1 9%,#31231b 11% 22%,#ffd990 24% 32%,#0d0a07 34% 50%,#eac88b 52%);
+}
+
+/* One forged cross. Both the bevel and the highlight follow each arrow. */
+body.mobile-touch #gameApp .board .mobile-dpad .dpad-btn {
+  --arrow-shape:polygon(50% 0,100% 58%,68% 46%,68% 87%,50% 100%,32% 87%,32% 46%,0 58%);
+  --direction:0deg;
+  --shift:0 14%;
+  outline-offset:-5px;
+  transition:filter 90ms;
+}
+body.mobile-touch #gameApp .board .mobile-dpad .dpad-left {--direction:-90deg;--shift:14% 0;}
+body.mobile-touch #gameApp .board .mobile-dpad .dpad-right {--direction:90deg;--shift:-14% 0;}
+body.mobile-touch #gameApp .board .mobile-dpad .dpad-down {--direction:180deg;--shift:0 -14%;}
+body.mobile-touch #gameApp .board .mobile-dpad .dpad-btn::before,
+body.mobile-touch #gameApp .board .mobile-dpad .dpad-btn::after {
+  content:"";
+  position:absolute;
+  inset:21%;
+  clip-path:var(--arrow-shape);
+  translate:var(--shift);
+  transform:rotate(var(--direction));
+  pointer-events:none;
+  background:linear-gradient(130deg,#fff1ad 25%,#9f662e 41%,#e0ad5b 63%,#593816 80%);
+}
+body.mobile-touch #gameApp .board .mobile-dpad .dpad-btn::after {
+  transform:rotate(var(--direction)) scale(.83);
+  background:
+    linear-gradient(120deg,transparent 30%,#fff5b865 43%,transparent 48%),
+    linear-gradient(90deg,#e1a352,#ffe89e 49%,#915022 50%,#efb669);
+}
+body.mobile-touch #gameApp .board .mobile-dpad .dpad-btn.is-pressed,
+body.mobile-touch.mobile-aiming #gameApp .board .mobile-dpad .dpad-btn {
+  box-shadow:none;
+  outline:none;
+  filter:brightness(1.12) drop-shadow(0 0 4px #ffae21);
+}
+body.mobile-touch.mobile-aiming #gameApp .mobile-dpad {filter:brightness(1.22) sepia(.44) drop-shadow(0 0 4px #db962b);}
+body.mobile-touch #gameApp .board .mobile-dpad .dpad-btn.is-pressed::after {
+  transform:translateY(2px) rotate(var(--direction)) scale(.72);
+}
+body#dungeonApp.mobile-touch #gameApp .board .dpad-btn:focus:not(:focus-visible) {outline:none !important;}
+
+/* Shared backing plates fit the existing skill and belt grids. */
+body.mobile-touch #gameApp .combat-wide #mobileActionDock :is(.mobile-skills,.mobile-items),
+body.mobile-touch #gameApp .board:not(.combat-wide) #mobileActionDock {
+  position:relative;
+  isolation:isolate;
+}
+body.mobile-touch #gameApp .combat-wide #mobileActionDock :is(.mobile-skills,.mobile-items)::before,
+body.mobile-touch #gameApp .board:not(.combat-wide) #mobileActionDock::before {
+  content:"";
+  position:absolute;
+  inset:0 4px;
+  pointer-events:none;
+  z-index:-1;
+  background:radial-gradient(ellipse,#19181755,#030303aa),var(--mv-metal-bg);
+  border:1px solid transparent;
+  border-image:var(--mv-frame) 95 / 10px;
+  box-shadow:inset 0 0 16px #000;
+}
+body.mobile-touch #gameApp .combat-wide:not(.combat-short) #mobileActionDock .mobile-skills::before {
+  inset:-8px 3%;
+  background:radial-gradient(ellipse at 50% 55%,#0907078c,#100e0a40),var(--mv-panel-bg);
+  border-image-width:15px;
+}
+body.mobile-touch #gameApp .board #mobileActionDock .mact-btn {
+  --rim:var(--iron);
+  --rare-metal:conic-gradient(#84daff,#17315b,#aee6ff,#152b56,#84daff);
+  --epic-metal:conic-gradient(#dbb2ff,#4b1b66,#dc9aff,#461566,#dbb2ff);
+  --legend-metal:conic-gradient(#ffeba6,#96511b,#ffde6e,#9b5012,#ffeba6);
+}
+body.mobile-touch #gameApp #mobileActionDock .mact-btn[data-tier="1"] {--rim:var(--rare-metal);--gem:#69caff;}
+body.mobile-touch #gameApp #mobileActionDock .mact-btn[data-tier="2"] {--rim:var(--epic-metal);--gem:#d69cff;}
+body.mobile-touch #gameApp #mobileActionDock .mact-btn[data-tier="3"] {--rim:var(--legend-metal);--gem:#ffd079;}
+body.mobile-touch #gameApp .board #mobileActionDock .mact-skill:not([data-tier="0"])::before {
+  outline:2px solid var(--gem);
+  outline-offset:1px;
+  opacity:.86;
+}
+body.mobile-touch #gameApp .board #mobileActionDock .mact-skill.is-cooling::before {
+  background:conic-gradient(#020306df var(--recovery),#ffd48233 0);
+  border:1px solid #dcb779;
+  opacity:1;
+  box-shadow:inset 0 0 3px #ad9773;
+}
+body.mobile-touch #gameApp .board #mobileActionDock .mact-skill.is-cooling .mobile-action-copy {
+  inset:auto;
+  place-self:center;
+  padding:3px;
+  color:#fff5da;
+  background:#080706cd;
+  border:0;
+}
+body.mobile-touch #gameApp .board #mobileActionDock .mact-skill.is-cooling[aria-disabled=true] img {
+  opacity:.88;
+  filter:brightness(1.32) saturate(.64);
+}
+body.mobile-touch #gameApp .board #mobileActionDock .mact-skill.is-cooling small {font-size:15px;}
+body#dungeonApp.mobile-touch #gameApp .board #mobileActionDock .mact-skill:focus-visible {
+  outline:0 !important;
+  filter:drop-shadow(0 0 4px #ffe0a6);
+}
+body#dungeonApp.mobile-touch #gameApp .board #mobileActionDock .mact-skill:focus-visible::after {
+  box-shadow:0 0 0 2px #ffd884;
+}
+body.mobile-touch #gameApp .board #mobileActionDock .mact-skill:is(.is-armed,.is-active,.is-pressed) {
+  outline:none;
+  box-shadow:none;
+  filter:brightness(1.24) drop-shadow(0 0 4px var(--glow));
+}
+body.mobile-touch #gameApp .board #mobileActionDock .mact-skill:is(.is-armed,.is-active)::before {
+  opacity:1;
+  outline:2px solid var(--glow);
+}
+body.mobile-touch #gameApp .board #mobileActionDock .mact-btn.is-pressed img {transform:scale(.91) translateY(2px);}
+body.mobile-touch #gameApp .board #mobileActionDock :is(#mbtnF,#mbtnG) {
+  border-radius:9px;
+  box-shadow:none;
+  outline-offset:-2px;
+}
+body.mobile-touch #gameApp .board #mobileActionDock :is(#mbtnF,#mbtnG)::after {
+  inset:2px 3px;
+  border-radius:12% 12% 26% 26%;
+  background:radial-gradient(ellipse at 50% 44%,var(--well),#100c09 68%),var(--mv-metal-bg);
+  border:1px solid #9a7a48;
+  box-shadow:inset 0 0 0 2px #19120d,inset 0 0 0 3px #756345,0 2px 4px #000;
+}
+body.mobile-touch #gameApp .board #mobileActionDock #mbtnF {--well:#8a251e;}
+body.mobile-touch #gameApp .board #mobileActionDock #mbtnG {--well:#12655d;}
+body.mobile-touch #gameApp .board #mobileActionDock :is(#mbtnF,#mbtnG) img {
+  width:82%; height:82%;
+  transform:translateY(-8%);
+}
+body.mobile-touch #gameApp .board #mobileActionDock #mbtnG img {width:86%;height:86%;}
+body.mobile-touch #gameApp .board #mobileActionDock #mbtnG[data-kind=focus] img {filter:hue-rotate(95deg) brightness(1.5);}
+body.mobile-touch #gameApp .board #mobileActionDock #mbtnG[data-kind=fury] img {filter:hue-rotate(200deg) brightness(1.4);}
+body.mobile-touch #gameApp .board #mobileActionDock :is(.mact-action,.is-active,.is-armed,.has-charges) .mobile-action-copy {
+  left:50%;right:auto;
+  transform:translateX(-50%);
+  min-width:56%;
+  padding:1px 3px;
+  text-align:center;
+  white-space:nowrap;
+  border-radius:2px;
+  border-color:#af905d;
+  background:linear-gradient(#352716,#090804);
+}
+body.mobile-touch #gameApp .board #mobileActionDock .is-empty .mobile-action-copy {color:#b4ad9e;border-color:#716757;}
+body.mobile-touch #gameApp .board #mobileActionDock #mbtnG.has-effect::before {
+  content:attr(data-turns);
+  inset:-1px 0 auto auto;
+  padding:1px 3px;
+  font:700 12px/1.1 var(--mv-copy-font);
+  border-radius:3px;
+  background:#0b342d;
+  color:#baffec;
+  opacity:1;
+  box-shadow:0 0 0 1px #78d5ba;
+}
+body.mobile-touch #gameApp .board #mobileActionDock .mact-btn[aria-disabled=true]:not(.has-effect,.is-active,.is-cooling)::before {opacity:.12;}
+body.mobile-low-health.mobile-touch #gameApp .board #mobileActionDock #mbtnF[aria-disabled=false] {filter:drop-shadow(0 0 4px #ff603d);}
+body.mobile-touch #gameApp .board #mobileLogButton {background:var(--plaque);}
+body.mobile-touch #gameApp .board #mobileTurn {color:#9ed9b9;letter-spacing:.015em;}
+body.mobile-touch #gameApp .board #mbtnE {
+  background:linear-gradient(#85522055,#28160066),var(--mv-selected-bg);
+  box-shadow:inset 0 0 16px #e7aa3f7a,0 0 6px #ad6d21;
+  letter-spacing:.03em;
+}
+/* Keep the objective distinct from both the log and actionable buttons. */
+body.mobile-touch #gameApp .board:is(.combat-stacked,.combat-wide) #mobileHint:not(:empty) {
+  box-sizing:border-box;
+  width:100%;
+  border-block:1px solid transparent;
+  border-image:linear-gradient(90deg,transparent,#756043 22%,#c19a5e,#756043 78%,transparent) 1;
+  background:linear-gradient(90deg,transparent,#60381038 28%,#83562036 50%,#60381038 72%,transparent);
+  color:#ffe2ae;
+  text-shadow:0 2px 2px #000;
+  font:600 15px/1.1 var(--mv-title-font);
+}
+body.mobile-touch #gameApp .board.combat-wide #mobileHint:not(:empty) {
+  padding:4px 0;
+  font-size:13px;
+}
+body.mobile-touch #gameApp .board:is(.combat-short,.combat-narrow) #mobileHint:not(:empty) {
+  padding:1px 0;
+  font:600 13px/1.1 var(--mv-copy-font);
+}
+/* Engraved spine between the columns. Decoration never captures a tap. */
+body.mobile-touch #gameApp .board:not(.combat-wide) #mobileActionDock::after {
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  inset:6% 0;
+  margin:auto;
+  width:12px;
+  z-index:-1;
+  background:
+    radial-gradient(circle,#fff4c9 0 1px,#99632f 2px,#28221b 3px,#997e52 4px,transparent 5px) center / 100% 12px no-repeat,
+    linear-gradient(transparent,#947e55 32%,#d1b988 50%,#947e55 68%,transparent) center / 1px 100% no-repeat;
+}
+body.mobile-touch #gameApp .board #mobileActionDock :is(#mbtnF,#mbtnG) .mobile-action-copy {
+  bottom:2px;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 1px 2px #000,inset 0 1px #eed49d25;
+}
+body.mobile-touch #gameApp .board #mobileActionDock #mbtnG.is-empty::after {
+  --well:#233937;
+  border-color:#635e53;
+  box-shadow:inset 0 0 0 2px #161615,inset 0 0 0 3px #4c4940;
+}
+
+/* The gate is already loaded by the boot screen. No new artwork or timers. */
+body.mobile-touch #screenOverlay.visible:has(.overlay-card-main-menu:not(.overlay-card-pause-menu))::before {
+  content:"DUNGEON\A OF ONE ROOM";
+  position:absolute;
+  inset:max(2dvh,env(safe-area-inset-top)) 0 auto;
+  z-index:1;
+  white-space:pre;
+  text-align:center;
+  color:#ffe7b0;
+  font:700 clamp(20px,6.6vw,36px)/1.12 var(--mv-title-font);
+  letter-spacing:.11em;
+  text-shadow:0 2px #4e2913,0 4px 6px black,0 0 16px #000;
+  pointer-events:none;
+}
+body.mobile-touch #screenOverlay.visible:has(.overlay-card-main-menu:not(.overlay-card-pause-menu))::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  inset:1% auto auto 2%;
+  width:45vw;
+  height:27dvh;
+  background:
+    radial-gradient(circle at 23% 60%,#ffe8af 0 1px,transparent 1.6px),
+    radial-gradient(circle at 52% 29%,#efb460 0 1px,transparent 1.5px),
+    radial-gradient(circle at 61% 46%,#ffc06b 0 1px,transparent 1.4px),
+    radial-gradient(circle at 38% 82%,#ffb052 0 1px,transparent 1.6px),
+    radial-gradient(ellipse 50% 37% at 50% 63%,#ff802b4d,transparent 100%);
+  opacity:.64;
+}
+body.mobile-touch #screenOverlay .overlay-card-main-menu {z-index:2;}
+@media (orientation:landscape) {
+  body.mobile-touch #screenOverlay.visible:has(.overlay-card-main-menu:not(.overlay-card-pause-menu))::before {
+    inset:12% auto auto 0;
+    width:32vw;
+    font-size:clamp(15px,2.75vw,32px);
+  }
+  body.mobile-touch #screenOverlay.visible:has(.overlay-card-main-menu:not(.overlay-card-pause-menu))::after {
+    inset:17% auto auto -6vw;
+    width:25vw;
+    height:46dvh;
+  }
+}
+@media (orientation:portrait) and (max-height:630px) {
+  body.mobile-touch #screenOverlay.visible:has(.overlay-card-main-menu:not(.overlay-card-pause-menu))::before {
+    content:"DUNGEON OF ONE ROOM";
+    font-size:clamp(14px,4.6vw,22px);
+  }
+}
+@layer touchSheets {
+  /* A rotated WebKit viewport can update dvh before the JS resize event.
+     Keep visualViewport sizing for forms with a software keyboard. */
+  body.mobile-touch #screenOverlay.visible:has(.overlay-card-main-menu) {
+    height:100dvh !important;
+    top:0 !important;
+  }
+  body.mobile-touch #screenOverlay .overlay-card-main-menu:not(.overlay-card-pause-menu) .touch-scroll > .overlay-sub {display:none !important;}
+  body.mobile-touch #screenOverlay .overlay-card-main-menu .touch-heading h2 {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-size:clamp(18px,4vw,23px) !important;
+  }
+  body.mobile-touch #screenOverlay .overlay-card-main-menu .touch-heading h2::before {
+    content:"";
+    display:block !important;
+    background:url("assets/hd/ui/leaderboard/skull-medallion-gold.png") center / contain no-repeat !important;
+    width:30px;
+    height:30px;
+  }
+  body.mobile-touch #screenOverlay .overlay-card-main-menu .touch-scroll > .overlay-menu-row:nth-child(-n+2 of .overlay-menu-row):not(.disabled) {
+    background:linear-gradient(104deg,#71451f80,#21170d50),var(--mv-metal-bg) !important;
+    box-shadow:inset 4px 0 #deb26e,inset 0 0 13px #d39a422e !important;
+  }
+}
+@keyframes mobile-embers {
+  from {opacity:.55; transform:translateY(4px);}
+  to {opacity:1; transform:translateY(-7px);}
+}
+@keyframes mobile-arrival {
+  from {opacity:.72;}
+  to {opacity:1;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  body.mobile-touch #screenOverlay.visible:has(.overlay-card-main-menu:not(.overlay-card-pause-menu))::after {
+    animation:mobile-embers 2.4s ease-in-out infinite alternate;
+  }
+  body.mobile-touch.mobile-background #screenOverlay.visible::after {animation-play-state:paused !important;}
+  body.mobile-touch #screenOverlay [data-touch-sheet],
+  body.mobile-touch #mobileJourneyDialog[open] {animation:mobile-arrival .16s ease-out;}
+  body.mobile-touch #gameApp .board .mact-btn img {transition:transform 90ms;}
+  body.mobile-touch #screenOverlay .overlay-menu-row {transition:filter 110ms;}
+}
+body.mobile-touch #screenOverlay .overlay-menu-row:active {filter:brightness(1.38);}

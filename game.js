@@ -61,6 +61,7 @@
   const STORAGE_WARDEN_FIRST_DROP_DEPTHS = "dungeonOneRoomWardenFirstDropDepths";
   const STORAGE_START_DEPTH_UNLOCKS = "dungeonOneRoomStartDepthUnlocksV1";
   const STORAGE_OBSERVER_AI_MODEL = "dungeonOneRoomObserverAiModelV2";
+  // The Pages build still reads this legacy preference on return to Practice.
   const STORAGE_MOBILE_SWIPE_HINT_SEEN = "dungeonOneRoomMobileSwipeHintSeenV1";
   const STORAGE_TUTORIAL_RUN_SEEN = "dungeonOneRoomTutorialRunSeenV1";
   const STORAGE_TUTORIAL_CAMP_SEEN = "dungeonOneRoomTutorialCampSeenV1";
@@ -1076,13 +1077,11 @@
   const bootScreenEl = document.getElementById("bootScreen");
   const gameAppEl = document.getElementById("gameApp");
   const layoutEl = document.getElementById("layout");
-  const layoutTrackEl = document.getElementById("layoutTrack");
-  const mobileSwipeHintEl = document.getElementById("mobileSwipeHint");
+  const mobileDetailsButtonEl = document.getElementById("mobileDetailsButton");
   const mobileMenuButtonEl = document.getElementById("mobileMenuButton");
   const mobileControlsEl = document.getElementById("mobileControls");
   const mobileActionDockEl = document.getElementById("mobileActionDock");
   const mobileCommandDeckEl = document.getElementById("mobileCommandDeck");
-  const mobileDetailsButtonEl = document.getElementById("mobileDetailsButton");
   const mobileDepthValueEl = document.getElementById("mobileDepthValue");
   const mobileRoomValueEl = document.getElementById("mobileRoomValue");
   const mobileHpMeterEl = document.getElementById("mobileHpMeter");
@@ -1120,16 +1119,8 @@
   const MOBILE_TOUCH_LONG_EDGE_MAX = 1280;
   const MOBILE_LAYOUT_MEDIA_QUERY = "(max-width: 920px)";
   const MOBILE_COARSE_POINTER_MEDIA_QUERY = "(pointer: coarse)";
-  const MOBILE_PANE_LEFT = 0;
   const MOBILE_PANE_BOARD = 1;
-  const MOBILE_PANE_RIGHT = 2;
-  const MOBILE_SWIPE_MIN_DISTANCE = 42;
-  const MOBILE_SWIPE_VERTICAL_RATIO_LIMIT = 0.65;
-  const MOBILE_SWIPE_HINT_AUTO_HIDE_MS = 5600;
   const MOBILE_TOUCH_DEADZONE_TILES = 0.6;
-  const MOBILE_TOUCH_REPEAT_DELAY_MS = 280;
-  const MOBILE_TOUCH_REPEAT_INTERVAL_MS = 140;
-  const MOBILE_TOUCH_REPEAT_MAX_STEPS = 8;
   const mobileLayoutMedia = typeof window.matchMedia === "function"
     ? window.matchMedia(MOBILE_LAYOUT_MEDIA_QUERY)
     : null;
@@ -1140,43 +1131,14 @@
   const mobileUi = {
     active: false,
     paneIndex: MOBILE_PANE_BOARD,
-    swipePointerId: null,
-    swipeStartX: 0,
-    swipeStartY: 0,
-    swipeLastX: 0,
-    swipeLastY: 0,
-    buttonPointerIds: new Set(),
-    hintSeen: localStorage.getItem(STORAGE_MOBILE_SWIPE_HINT_SEEN) === "1",
-    hintVisible: false,
-    hintHideTimer: null,
+    look: false,
+    boardTap: true,
+    lastEntry: null,
     portraitBlocked: false,
     touchDevice: false,
-    boardPointerId: null,
-    boardDirection: null,
-    boardRepeatTimer: null,
-    boardRepeatCount: 0,
-    orientationFocusReturn: null,
-    detailsOpen: false,
     overlayWasOpen: false,
     overlayFocusReturn: null
   };
-
-  function setMobileDetailsOpen(open) {
-    const nextOpen = Boolean(
-      open
-      && mobileUi.active
-      && !isScreenOverlayVisible()
-    );
-    mobileUi.detailsOpen = nextOpen;
-    document.body.classList.toggle("mobile-details-open", nextOpen);
-    if (mobileDetailsButtonEl) {
-      mobileDetailsButtonEl.setAttribute("aria-expanded", nextOpen ? "true" : "false");
-      mobileDetailsButtonEl.setAttribute("aria-label", nextOpen ? "Close player details" : "Show player details");
-      mobileDetailsButtonEl.textContent = nextOpen ? "Close" : "Stats";
-    }
-    if (nextOpen) clearMobileBoardRepeat();
-    return nextOpen;
-  }
 
   function isMobileTouchDevice() {
     const ua = typeof navigator !== "undefined" ? String(navigator.userAgent || "") : "";
@@ -1199,14 +1161,14 @@
 
   function syncMobileOrientationState() {
     const touchDevice = isMobileTouchDevice();
-    const mobilePortrait = touchDevice && window.innerHeight > window.innerWidth;
+    const editing = document.activeElement?.matches("input,textarea,[contenteditable=true]");
+    const mobilePortrait = touchDevice && (editing ? document.body.classList.contains("mobile-portrait") : window.innerHeight > window.innerWidth);
     const mobileLandscape = touchDevice && !mobilePortrait;
     mobileUi.touchDevice = touchDevice;
     mobileUi.portraitBlocked = false;
     document.body.classList.toggle("mobile-touch", touchDevice);
     document.body.classList.toggle("mobile-portrait", mobilePortrait);
     document.body.classList.toggle("mobile-landscape", mobileLandscape);
-    if (!touchDevice && mobileUi.detailsOpen) setMobileDetailsOpen(false);
     if (mobileRotateOverlayEl) {
       mobileRotateOverlayEl.hidden = true;
       mobileRotateOverlayEl.setAttribute("aria-hidden", "true");
@@ -1354,58 +1316,6 @@
     }
   }
 
-  function clearMobileSwipeHintTimer() {
-    if (mobileUi.hintHideTimer != null) {
-      clearTimeout(mobileUi.hintHideTimer);
-      mobileUi.hintHideTimer = null;
-    }
-  }
-
-  function dismissMobileSwipeHint() {
-    clearMobileSwipeHintTimer();
-    if (!mobileUi.hintVisible) return false;
-    mobileUi.hintVisible = false;
-    return true;
-  }
-
-  function markMobileSwipeHintSeen() {
-    if (mobileUi.hintSeen) return false;
-    mobileUi.hintSeen = true;
-    setStorageItem(STORAGE_MOBILE_SWIPE_HINT_SEEN, "1");
-    return true;
-  }
-
-  function shouldOfferMobileSwipeHint() {
-    if (!mobileUi.active) return false;
-    if (mobileUi.hintSeen) return false;
-    if (mobileUi.paneIndex !== MOBILE_PANE_BOARD) return false;
-    if (isScreenOverlayVisible()) return false;
-    if (state.phase === "boot" || state.phase === "splash" || state.phase === "menu") return false;
-    return true;
-  }
-
-  function shouldShowMobileSwipeHint() {
-    if (!mobileUi.hintVisible) return false;
-    if (!mobileUi.active) return false;
-    if (mobileUi.paneIndex !== MOBILE_PANE_BOARD) return false;
-    if (isScreenOverlayVisible()) return false;
-    return true;
-  }
-
-  function revealMobileSwipeHint() {
-    if (!shouldOfferMobileSwipeHint()) return false;
-    markMobileSwipeHintSeen();
-    mobileUi.hintVisible = true;
-    clearMobileSwipeHintTimer();
-    mobileUi.hintHideTimer = setTimeout(() => {
-      mobileUi.hintHideTimer = null;
-      if (!mobileUi.hintVisible) return;
-      mobileUi.hintVisible = false;
-      applyMobilePaneUiState();
-    }, MOBILE_SWIPE_HINT_AUTO_HIDE_MS);
-    return true;
-  }
-
   function shouldShowMobileMenuButton() {
     if (!mobileUi.active) return false;
     if (mobileUi.paneIndex !== MOBILE_PANE_BOARD) return false;
@@ -1416,9 +1326,6 @@
 
   function applyMobilePaneUiState() {
     if (!layoutEl) return;
-    if ((!mobileUi.active || isScreenOverlayVisible()) && mobileUi.detailsOpen) {
-      setMobileDetailsOpen(false);
-    }
     layoutEl.classList.toggle("mobile-layout", mobileUi.active);
     if (mobileUi.active) {
       layoutEl.style.setProperty("--mobile-pane-index", String(mobileUi.paneIndex));
@@ -1434,9 +1341,6 @@
       mobileMenuButtonEl.setAttribute("aria-controls", state.phase === "playing" ? "mobileJourneyDialog" : "screenOverlay");
       mobileMenuButtonEl.setAttribute("aria-label", state.phase === "playing" ? "Open run menu" : "Open main menu");
     }
-    if (mobileSwipeHintEl) {
-      mobileSwipeHintEl.classList.toggle("visible", shouldShowMobileSwipeHint());
-    }
     if (mobileControlsEl) {
       const phase = state.phase;
       const onBoard = mobileUi.active && mobileUi.paneIndex === MOBILE_PANE_BOARD && !isScreenOverlayVisible();
@@ -1450,102 +1354,17 @@
     }
   }
 
-  function syncMobileUiState(options = {}) {
-    const orientation = syncMobileOrientationState();
-    const shouldBeActive = orientation.touchDevice;
-    if (mobileUi.active !== shouldBeActive) {
-      mobileUi.active = shouldBeActive;
-      mobileUi.swipePointerId = null;
-      mobileUi.paneIndex = MOBILE_PANE_BOARD;
-    }
-    if (!mobileUi.active) {
-      clearMobileBoardRepeat();
-      mobileUi.buttonPointerIds.clear();
-      dismissMobileSwipeHint();
-      mobileUi.paneIndex = MOBILE_PANE_BOARD;
-      applyMobilePaneUiState();
-      syncMobileOverlayAccessibility();
-      return;
-    }
-    const forceBoard = Boolean(options.forceBoard) || isScreenOverlayVisible();
-    if (forceBoard) {
-      mobileUi.paneIndex = MOBILE_PANE_BOARD;
-    } else {
-      mobileUi.paneIndex = clamp(mobileUi.paneIndex, MOBILE_PANE_LEFT, MOBILE_PANE_RIGHT);
-    }
-    if (shouldOfferMobileSwipeHint()) {
-      revealMobileSwipeHint();
-    } else if (!shouldShowMobileSwipeHint()) {
-      dismissMobileSwipeHint();
-    }
+  function syncMobileUiState() {
+    const wasActive = mobileUi.active;
+    mobileUi.active = syncMobileOrientationState().touchDevice;
+    if (wasActive !== mobileUi.active) markUiDirty();
+    mobileUi.paneIndex = MOBILE_PANE_BOARD;
+    if (!mobileUi.active || isScreenOverlayVisible() || state.phase !== "playing" ||
+        state.dashAimActive || mobileUi.room !== state.portal) mobileUi.look = false;
+    mobileUi.room = state.portal;
+    validateMobilePress();
     applyMobilePaneUiState();
     syncMobileOverlayAccessibility();
-  }
-
-  function setMobilePaneIndex(nextPaneIndex) {
-    if (!mobileUi.active) return false;
-    const next = clamp(Number(nextPaneIndex) || MOBILE_PANE_BOARD, MOBILE_PANE_LEFT, MOBILE_PANE_RIGHT);
-    if (next === mobileUi.paneIndex) return false;
-    mobileUi.paneIndex = next;
-    dismissMobileSwipeHint();
-    applyMobilePaneUiState();
-    return true;
-  }
-
-  function canHandleMobileSwipe() {
-    if (!mobileUi.active) return false;
-    if (state.phase === "boot" || state.phase === "splash" || state.phase === "menu") return false;
-    if (isScreenOverlayVisible()) return false;
-    return true;
-  }
-
-  function onMobileSwipePointerDown(event) {
-    if (!layoutTrackEl) return;
-    if (!canHandleMobileSwipe()) return;
-    if (event.pointerType !== "touch") return;
-    if (event.target?.closest?.("#game")) return;
-    if (mobileUi.swipePointerId != null) return;
-    if (mobileUi.buttonPointerIds.has(event.pointerId)) return;
-    mobileUi.swipePointerId = event.pointerId;
-    mobileUi.swipeStartX = event.clientX;
-    mobileUi.swipeStartY = event.clientY;
-    mobileUi.swipeLastX = event.clientX;
-    mobileUi.swipeLastY = event.clientY;
-  }
-
-  function onMobileSwipePointerMove(event) {
-    if (mobileUi.swipePointerId == null) return;
-    if (event.pointerId !== mobileUi.swipePointerId) return;
-    mobileUi.swipeLastX = event.clientX;
-    mobileUi.swipeLastY = event.clientY;
-  }
-
-  function onMobileSwipePointerEnd(event) {
-    if (mobileUi.swipePointerId == null) return;
-    if (event.pointerId !== mobileUi.swipePointerId) return;
-    const endX = event.type === "pointerup" ? event.clientX : mobileUi.swipeLastX;
-    const endY = event.type === "pointerup" ? event.clientY : mobileUi.swipeLastY;
-    const deltaX = endX - mobileUi.swipeStartX;
-    const deltaY = endY - mobileUi.swipeStartY;
-    mobileUi.swipePointerId = null;
-    if (!canHandleMobileSwipe()) return;
-    const absX = Math.abs(deltaX);
-    const absY = Math.abs(deltaY);
-    if (absX < MOBILE_SWIPE_MIN_DISTANCE) return;
-    if (absY > Math.max(16, absX * MOBILE_SWIPE_VERTICAL_RATIO_LIMIT)) return;
-    dismissMobileSwipeHint();
-    if (deltaX < 0) {
-      setMobilePaneIndex(mobileUi.paneIndex + 1);
-    } else {
-      setMobilePaneIndex(mobileUi.paneIndex - 1);
-    }
-  }
-
-  function onMobileSwipePointerCancel(event) {
-    if (mobileUi.swipePointerId == null) return;
-    if (!event || event.pointerId === mobileUi.swipePointerId) {
-      mobileUi.swipePointerId = null;
-    }
   }
 
   function openMainMenuFromMobileButton() {
@@ -2705,6 +2524,13 @@
     finalGameOverSample: null,
     finalGameOverWarned: false
   };
+
+  const mobileAudio = window.DungeonMobileExperience?.bindMobileAudio?.({
+    audio,
+    mobile: () => mobileUi.active,
+    syncMusic: () => syncBgmWithState(),
+    suppressed: () => state.audioMuted || (isSimulationActive() && state.simulation.suppressAudio)
+  });
 
   const playerSprites = {};
   const expansionClassicImages = new Map();
@@ -5961,7 +5787,7 @@
   }
 
   function ensureAudio() {
-    if (state.audioMuted) return false;
+    if (state.audioMuted || mobileAudio?.hidden()) return false;
     const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextCtor) return false;
 
@@ -5972,7 +5798,9 @@
       audio.master.connect(audio.ctx.destination);
     }
     audio.master.gain.value = BASE_SYNTH_MASTER_GAIN * SYNTH_VOLUME_MULTIPLIER;
-    if (audio.ctx.state === "suspended") {
+    if (mobileUi.active && (audio.ctx.state === "interrupted" || audio.ctx.state === "suspended")) {
+      audio.ctx.resume().catch(() => {});
+    } else if (audio.ctx.state === "suspended") {
       audio.ctx.resume();
     }
     return true;
@@ -6554,6 +6382,7 @@
 
   function stopSplashTrack(resetTime = false) {
     if (!audio.splash) return;
+    mobileAudio?.forget(audio.splash);
     audio.splash.pause();
     if (resetTime) {
       audio.splash.currentTime = 0;
@@ -6562,13 +6391,14 @@
 
   function playSplashTrack() {
     if (isSimulationActive() && state.simulation.suppressAudio) return;
-    if (state.audioMuted) return;
+    if (state.audioMuted || mobileAudio?.hidden()) return;
     ensureSplashTrack();
     if (!audio.splash) return;
     stopSplashTrack(true);
     const playPromise = audio.splash.play();
     if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
+      playPromise.catch(error => {
+        if (mobileUi.active && error?.name === "AbortError") return;
         if (!audio.bgmWarned) {
           pushLog("Browser blocked autoplay. Press any key or click game area.", "bad");
           audio.bgmWarned = true;
@@ -6591,6 +6421,7 @@
 
   function stopDeathTrack(resetTime = false) {
     if (!audio.deathSample) return;
+    mobileAudio?.forget(audio.deathSample);
     audio.deathSample.pause();
     if (resetTime) {
       audio.deathSample.currentTime = 0;
@@ -6599,13 +6430,14 @@
 
   function playDeathTrack() {
     if (isSimulationActive() && state.simulation.suppressAudio) return false;
-    if (state.audioMuted) return false;
+    if (state.audioMuted || mobileAudio?.hidden()) return false;
     ensureDeathTrack();
     if (!audio.deathSample) return false;
     stopDeathTrack(true);
     const playPromise = audio.deathSample.play();
     if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
+      playPromise.catch(error => {
+        if (mobileUi.active && error?.name === "AbortError") return;
         if (!audio.deathWarned) {
           pushLog("Browser blocked autoplay. Press any key or click game area.", "bad");
           audio.deathWarned = true;
@@ -6629,6 +6461,7 @@
 
   function stopVictoryTrack(resetTime = false) {
     if (!audio.victorySample) return;
+    mobileAudio?.forget(audio.victorySample);
     audio.victorySample.pause();
     if (resetTime) {
       audio.victorySample.currentTime = 0;
@@ -6637,13 +6470,14 @@
 
   function playVictoryTrack() {
     if (isSimulationActive() && state.simulation.suppressAudio) return false;
-    if (state.audioMuted) return false;
+    if (state.audioMuted || mobileAudio?.hidden()) return false;
     ensureVictoryTrack();
     if (!audio.victorySample) return false;
     stopVictoryTrack(true);
     const playPromise = audio.victorySample.play();
     if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
+      playPromise.catch(error => {
+        if (mobileUi.active && error?.name === "AbortError") return;
         if (!audio.victoryWarned) {
           pushLog("Browser blocked autoplay. Press any key or click game area.", "bad");
           audio.victoryWarned = true;
@@ -6667,6 +6501,7 @@
 
   function stopFinalGameOverTrack(resetTime = false) {
     if (!audio.finalGameOverSample) return;
+    mobileAudio?.forget(audio.finalGameOverSample);
     audio.finalGameOverSample.pause();
     if (resetTime) {
       audio.finalGameOverSample.currentTime = 0;
@@ -6675,13 +6510,14 @@
 
   function playFinalGameOverTrack() {
     if (isSimulationActive() && state.simulation.suppressAudio) return false;
-    if (state.audioMuted) return false;
+    if (state.audioMuted || mobileAudio?.hidden()) return false;
     ensureFinalGameOverTrack();
     if (!audio.finalGameOverSample) return false;
     stopFinalGameOverTrack(true);
     const playPromise = audio.finalGameOverSample.play();
     if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
+      playPromise.catch(error => {
+        if (mobileUi.active && error?.name === "AbortError") return;
         if (!audio.finalGameOverWarned) {
           pushLog("Browser blocked autoplay. Press any key or click game area.", "bad");
           audio.finalGameOverWarned = true;
@@ -6727,6 +6563,7 @@
 
   function pauseBgmTrack(track, resetTime = false) {
     if (!track) return;
+    mobileAudio?.forget(track);
     track.pause();
     if (resetTime) {
       track.currentTime = 0;
@@ -6744,6 +6581,15 @@
     pauseBgmTrack(audio.bgmBossDeep, resetTime);
     pauseBgmTrack(audio.bgmBossUltra, resetTime);
     audio.currentBgm = null;
+  }
+
+  // Keep the soundtrack selection and mute contract in syncBgmWithState.
+  function requestBgmSync(force = false) {
+    if (mobileAudio?.hidden()) {
+      mobileAudio.deferMusic();
+      return;
+    }
+    syncBgmWithState(force && !mobileAudio?.pending(audio.currentBgm));
   }
 
   function playBgmTrack(track) {
@@ -7885,7 +7731,7 @@
           }
           stopSplashTrack(true);
           pushLog("Run continued.");
-          syncBgmWithState(true);
+          requestBgmSync(true);
           markUiDirty();
         }
       },
@@ -7957,7 +7803,7 @@
           }
           stopSplashTrack(true);
           pushLog("Run continued.");
-          syncBgmWithState(true);
+          requestBgmSync(true);
           markUiDirty();
         }
       },
@@ -8095,7 +7941,7 @@
     state.leaderboardModalOpen = false;
     state.nameModalOpen = false;
     stopSplashTrack(true);
-    syncBgmWithState(true);
+    requestBgmSync(true);
     markUiDirty();
     return true;
   }
@@ -8133,7 +7979,7 @@
     stopVictoryTrack(true);
     stopFinalGameOverTrack(true);
     if (!preserveRunContext) {
-      syncBgmWithState();
+      requestBgmSync();
       playSplashTrack();
     }
     markUiDirty();
@@ -10057,7 +9903,7 @@
     state.legendarySwapPending = null;
     state.relicSwapPending = null;
     state.phase = "relic";
-    syncBgmWithState();
+    requestBgmSync();
     const skipHotkey = getRelicDraftSkipHotkey();
     const introText = typeof options.logText === "string" && options.logText.trim()
       ? options.logText.trim()
@@ -10337,7 +10183,7 @@
         state.relicSwapAdditionalDiscards = 0;
         state.relicDraft = null;
         state.phase = "playing";
-        syncBgmWithState();
+        requestBgmSync();
         saveRunSnapshot();
         markUiDirty();
         return;
@@ -10356,7 +10202,7 @@
         state.relicSwapAdditionalDiscards = 0;
         state.relicDraft = null;
         state.phase = "playing";
-        syncBgmWithState();
+        requestBgmSync();
         saveRunSnapshot();
         markUiDirty();
         return;
@@ -10418,7 +10264,7 @@
         state.relicSwapAdditionalDiscards = 0;
         state.relicDraft = null;
         state.phase = "playing";
-        syncBgmWithState();
+        requestBgmSync();
         saveRunSnapshot();
         markUiDirty();
         return;
@@ -10467,7 +10313,7 @@
       state.relicSwapAdditionalDiscards = 0;
       state.relicDraft = null;
       state.phase = "playing";
-      syncBgmWithState();
+      requestBgmSync();
       saveRunSnapshot();
       markUiDirty();
       return;
@@ -10486,7 +10332,7 @@
       const forgeRewardMode = state.forgeRewardMode;
       state.forgeRewardMode = "";
       state.phase = "playing";
-      syncBgmWithState();
+      requestBgmSync();
       if (forgeRewardMode === "temper") {
         pushLog("Forge Temper declined. The relic cools into dust.");
       } else {
@@ -10523,7 +10369,7 @@
       state.forgeRewardMode = "";
       state.relicDraft = null;
       state.phase = "playing";
-      syncBgmWithState();
+      requestBgmSync();
       saveRunSnapshot();
       markUiDirty();
       return;
@@ -10587,7 +10433,7 @@
     state.relicDraft = null;
     state.startingRelicDraft = false;
     state.phase = "playing";
-    syncBgmWithState();
+    requestBgmSync();
     if (wasStartingRelicDraft && !isSimulationActive() && !state.tutorialRunSeen) {
       openTutorialModal("run", "auto");
     }
@@ -10614,7 +10460,7 @@
     state.relicSwapAdditionalDiscards = 0;
     state.relicDraft = null;
     state.phase = "playing";
-    syncBgmWithState();
+    requestBgmSync();
     saveRunSnapshot();
     markUiDirty();
     return true;
@@ -10681,7 +10527,7 @@
       }
       state.phase = "camp";
       scheduleCampTutorialIfNeeded();
-      syncBgmWithState();
+      requestBgmSync();
       saveMetaProgress();
       const unlockedNow = syncMutatorUnlocks();
       pushLog(`Extraction success: +${gainedCampGold} camp gold.`, "good");
@@ -14647,7 +14493,7 @@
     if (state.bossRoom) {
       playSfx("bosswarn");
     }
-    syncBgmWithState();
+    requestBgmSync();
     applyResilienceShield();
     applyThinBucklerBarrier();
     applyPactIronBarrier();
@@ -14907,7 +14753,7 @@
 
     buildRoom();
     resetObserverBotStallTracker();
-    syncBgmWithState(true);
+    requestBgmSync(true);
     if (carryRelics) {
       pushLog(`New run started on depth ${selectedStartDepth} with ${state.relics.length} carried relics.`);
     } else {
@@ -15006,7 +14852,7 @@
     launchVictoryFireworks();
     saveMetaProgress();
     clearRunSnapshot();
-    syncBgmWithState();
+    requestBgmSync();
     stopDeathTrack(true);
     stopFinalGameOverTrack(true);
     const usedVictoryTrack = playVictoryTrack();
@@ -15112,7 +14958,7 @@
       state.player.armor = Math.max(0, state.player.armor - 20);
       state.player.combatBoostTurns = 0;
     }
-    syncBgmWithState();
+    requestBgmSync();
     stopVictoryTrack(true);
     stopFinalGameOverTrack(true);
     const lossSummary = lostRelic ? ` Lost relic: ${lostRelic.name}.` : " No relic lost.";
@@ -21714,6 +21560,7 @@
   }
 
   function showHdUiTooltip(anchor) {
+    if (mobileUi.active && mobileExperience?.isOpen()) return;
     if (!anchor || !document.body.classList.contains("graphics-hd-ui")) return;
     const body = String(anchor.dataset.uiTooltip || "").trim();
     if (!body) return;
@@ -23605,7 +23452,7 @@
   function buildLog() {
     logEl.innerHTML = [
       `<h3 class="side-section-title">Dungeon Log</h3>`,
-      state.log.map((entry) => `<div class="${entry.type}">${entry.text}</div>`).join("")
+      state.log.map((entry) => `<div class="${entry.type}">${mobileUi.touchDevice ? mobileLogText(entry.text) : entry.text}</div>`).join("")
     ].join("");
   }
 
@@ -25516,8 +25363,92 @@
     }
   }
 
+  function mobileContext() {
+    if (mobileUi.look) return {action:"list", label:"Inspect list", hint:"Tap a target"};
+    if (state.dashAimActive) return {hint:"Choose direction · Dash cancels"};
+    const chest = getChestAt(state.player.x, state.player.y);
+    if (chest?.type === "crossroads_power" && !chest.opened && chest.confirmPending) {
+      return {action:"power", label:"Review Power", hint:`−${Math.round(CROSSROADS_POWER_HP_COST_MULTIPLIER * 100)}% max HP · ${CROSSROADS_POWER_DURATION_TURNS} turns`};
+    }
+    if (isOnPortal()) {
+      if (!state.roomCleared || state.enemies.length) return {hint:"Portal sealed · Clear the room"};
+      return {action:"portal", label:"Portal options", hint:state.depth >= MAX_DEPTH ? "Depth limit" :
+        state.onlineV3Ranked && !state.onlineV3NextDirective ? "Waiting for room" : ""};
+    }
+    if (state.roomType === "merchant" && isOnMerchant()) return {action:"interact",label:"Visit merchant"};
+    if (state.roomType === "forge" && isOnForge()) return {action:"interact",label:"Open forge"};
+    if (state.roomType === "pact" && isOnPact()) return {action:"interact",label:"Review pact"};
+    return {hint:state.roomCleared ? "Step onto the portal" : "Move into a foe to attack"};
+  }
+
+  function mobileTargets() {
+    const targets = state.enemies.filter(e => e.hp > 0).map(e => ({
+      x:e.x, y:e.y, label:e.name || e.type, html:buildHdEnemyTooltip(e)
+    }));
+    const add = (tiles, label, describe) => {
+      for (const tile of tiles || []) targets.push({x:tile.x,y:tile.y,label,html:describe(tile)});
+    };
+    add(state.spikes, "Spikes", t => t.active === false ? "Retracted spikes." : "Spikes damage anyone who steps on them.");
+    add(state.pits, "Pit", () => "Avoid falling into the pit.");
+    add(state.mines, "Mine", t => t.armed ? "Armed mine. Leave the blast area." : "Stepping here arms the mine.");
+    add(state.frostRunes?.filter(t => !t.spent), "Frost rune", () => "Freezes movement when triggered.");
+    add(state.flameVents, "Flame vent", () => "Avoid the marked eruption area.");
+    return targets;
+  }
+
+  function mobileLogText(text) {
+    return String(text || "").replace(/^undefined hits you/, "An enemy hits you")
+      .replace("Dash armed. Choose direction (WASD/Arrows). Esc cancels.", "Choose direction or tap Dash to cancel.")
+      .replace("Press E again to confirm.", "Review Power to confirm.")
+      .replace(/press E to /gi, "tap the action to ");
+  }
+
+  const mobileCompactNumber = new Intl.NumberFormat("en", { notation:"compact", maximumFractionDigits:1 });
+  function mobileNumber(value) {
+    if (value < 10000) return String(value);
+    return mobileCompactNumber.format(value);
+  }
+
+  function syncMobileFeedback(hp, maxHp, context) {
+    const turn = isTurnInputLocked() ? "Resolving turn" : mobileUi.look ? "Look · Tap a tile" :
+      state.dashAimActive ? "Dash armed" : "Your turn";
+    const entry = state.log[0];
+    const message = context.action === "power" ? context.hint :
+      context.action === "portal" && context.hint ? context.hint : mobileLogText(entry?.text || "Room entered");
+    const location = `${state.roomIndex}:${state.player.x}:${state.player.y}`;
+    const moved = mobileUi.lastLocation !== location;
+    mobileUi.lastLocation = location;
+    const line = document.getElementById("mobileMessage");
+    line.textContent = message;
+    line.dataset.tone = context.action === "power" ? "warn" : entry?.type || "";
+    document.getElementById("mobileTurn").textContent = turn;
+    const hint = document.getElementById("mobileHint");
+    hint.hidden = Boolean(context.action);
+    hint.textContent = context.hint || "";
+    document.getElementById("mbtnE").hidden = !context.action;
+    const look = document.getElementById("mobileLookButton");
+    look.textContent = mobileUi.look ? "Done" : "Look";
+    look.setAttribute("aria-pressed", String(mobileUi.look));
+    document.body.classList.toggle("mobile-looking", mobileUi.look);
+    document.body.classList.toggle("mobile-aiming", state.dashAimActive);
+    for (const button of document.querySelectorAll("#mobileControls button, #mobileCommandDeck button")) {
+      const blocked = isTurnInputLocked() || (state.dashAimActive && !mobileDirections[button.id] && button.id !== "mbtnZ") ||
+        (mobileUi.look && (mobileDirections[button.id] || button.matches(".mact-skill, .mact-action")));
+      if (blocked || !button.matches(".mact-btn")) button.setAttribute("aria-disabled", String(Boolean(blocked)));
+    }
+    const status = `${turn}. HP ${hp}/${maxHp}. ${message}`;
+    if (moved && mobileUi.lastEntry === entry) {
+      mobileGameStatusEl.textContent = `${turn}. Row ${state.player.y + 1}, column ${state.player.x + 1}. HP ${hp}/${maxHp}.`;
+      return;
+    }
+    if (mobileUi.lastEntry !== entry || mobileGameStatusEl.textContent !== status) {
+      mobileUi.lastEntry = entry;
+      mobileGameStatusEl.textContent = status;
+    }
+  }
+
   function syncMobileCommandDeck() {
-    if (!mobileCommandDeckEl) return;
+    if (!mobileCommandDeckEl || !mobileUi.active) return;
 
     const runVisible = state.phase === "playing" || state.phase === "relic" || state.phase === "camp" || isRunPauseMenuActive();
     mobileCommandDeckEl.hidden = !runVisible;
@@ -25550,9 +25481,9 @@
       valueEl.textContent = displayValue ?? `${value}/${max}`;
     };
 
-    syncMobileMeter(mobileHpMeterEl, mobileHpValueEl, hp, maxHp, `${hp}/${maxHp}`);
-    syncMobileMeter(mobileShieldMeterEl, mobileShieldValueEl, shield, shieldMax, String(shield));
-    syncMobileMeter(mobileBarrierMeterEl, mobileBarrierValueEl, barrier, barrierMax, String(barrier));
+    syncMobileMeter(mobileHpMeterEl, mobileHpValueEl, hp, maxHp, `${mobileNumber(hp)}/${mobileNumber(maxHp)}`);
+    syncMobileMeter(mobileShieldMeterEl, mobileShieldValueEl, shield, shieldMax, mobileNumber(shield));
+    syncMobileMeter(mobileBarrierMeterEl, mobileBarrierValueEl, barrier, barrierMax, mobileNumber(barrier));
 
     const furyMax = Math.max(0, Math.floor(getEffectiveMaxAdrenaline()));
     const furyNow = clamp(Math.floor(getEffectiveAdrenaline()), 0, furyMax);
@@ -25567,16 +25498,21 @@
       mobileFuryMeterEl.dataset.uiTooltip = `Effective Fury: ${furyNow}/${furyMax}. Each stack increases attack power; Shockwave spends stored Fury.`;
     }
 
-    if (mobileDepthValueEl) mobileDepthValueEl.textContent = state.phase === "camp" ? "Camp" : `Depth ${state.depth}`;
-    if (mobileRoomValueEl) mobileRoomValueEl.textContent = state.phase === "camp" ? "Sanctuary" : `${ROOM_TYPE_LABELS[state.roomType] || "Room"} Room`;
-    if (mobileRunGoldValueEl) mobileRunGoldValueEl.textContent = String(Math.max(0, Math.floor(Number(state.player.gold) || 0)));
+    mobileDepthValueEl.textContent = state.phase === "camp" ? "Camp" : `Depth ${state.depth}`;
+    const room = ROOM_TYPE_LABELS[state.roomType] || "Room";
+    const enemies = state.enemies.length;
+    mobileRoomValueEl.textContent = state.phase === "camp" ? "Sanctuary" :
+      enemies ? `${room} · ${enemies} ${enemies === 1 ? "foe" : "foes"}` : room;
+    const gold = Math.max(0, Math.floor(Number(state.player.gold) || 0));
+    mobileRunGoldValueEl.textContent = mobileNumber(gold);
+    mobileRunGoldValueEl.setAttribute("aria-label", `${gold} gold`);
 
     const potionMax = Math.max(0, Math.floor(Number(state.player.maxPotions) || 0));
     const potionNow = clamp(Math.floor(Number(state.player.potions) || 0), 0, potionMax);
     if (mobilePotionValueEl) mobilePotionValueEl.textContent = `${potionNow}/${potionMax}`;
 
     const elixirCharges = clamp(Math.floor(Number(state.elixirLoadout?.charges) || 0), 0, ELIXIR_STACK_MAX);
-    if (mobileElixirValueEl) mobileElixirValueEl.textContent = hasElixirLoadout() ? `${elixirCharges}/${ELIXIR_STACK_MAX}` : "NONE";
+    if (mobileElixirValueEl) mobileElixirValueEl.textContent = hasElixirLoadout() ? `${elixirCharges}/${ELIXIR_STACK_MAX}` : "\u2014";
 
     const inRun = state.phase === "playing" || isRunPauseMenuActive();
     const skillStatus = (skillId) => {
@@ -25597,14 +25533,8 @@
     if (mobileShockwaveStatusEl) mobileShockwaveStatusEl.textContent = skillStatus("aoe");
     if (mobileShieldStatusEl) mobileShieldStatusEl.textContent = skillStatus("shield");
 
-    const observerTarget = getObserverTargetType();
-    let interactLabel = "Interact";
-    if (isOnMerchant()) interactLabel = "Merchant";
-    else if (isOnForge()) interactLabel = "Forge";
-    else if (isOnPact()) interactLabel = "Pact";
-    else if (observerTarget === "portal") interactLabel = "Descend";
-    else if (observerTarget === "shrine") interactLabel = "Shrine";
-    else if (observerTarget === "chest") interactLabel = "Open";
+    const context = mobileContext();
+    const interactLabel = context.label || "";
     if (mobileInteractLabelEl) mobileInteractLabelEl.textContent = interactLabel;
 
     const syncActionTone = (buttonId, status) => {
@@ -25612,6 +25542,7 @@
       if (!button) return;
       button.classList.toggle("is-armed", status === "ARMED");
       button.classList.toggle("is-ready", status === "READY" || status.startsWith("CH "));
+      button.classList.toggle("has-charges", status.startsWith("CH "));
       button.classList.toggle("is-cooling", /T$/u.test(status));
       button.classList.toggle("is-active", status === "ACTIVE");
     };
@@ -25649,37 +25580,43 @@
       disabled: !inRun || /T$/u.test(shieldStatus)
     });
     syncActionAccessibility("mbtnF", "Potion", `${potionNow} of ${potionMax}`, {
-      disabled: !inRun || potionNow <= 0
+      disabled: !inRun || potionNow <= 0 || hasRelic("risk") || state.player.oathPotionLockTurns > 0 ||
+        (hp >= maxHp && !isPlayerBleeding() && !isPlayerPoisoned())
     });
     syncActionAccessibility(
       "mbtnG",
       "Elixir",
       hasElixirLoadout() ? `${elixirCharges} of ${ELIXIR_STACK_MAX}` : "none equipped",
-      { disabled: !inRun || !hasElixirLoadout() || elixirCharges <= 0 }
+      { disabled: !inRun || !hasElixirLoadout() || elixirCharges <= 0 || !state.enemies.length || !canUseElixirThisTurn() }
     );
     syncActionAccessibility("mbtnE", interactLabel, "action", { disabled: !inRun });
     syncActionAccessibility("mbtnQ", "Emergency extract", "action", { disabled: !inRun });
 
-    if (mobileGameStatusEl) {
-      const enemyCount = Array.isArray(state.enemies)
-        ? state.enemies.filter((enemy) => Number(enemy?.hp) > 0).length
-        : 0;
-      const roomLabel = state.phase === "camp"
-        ? "Camp sanctuary"
-        : `Depth ${state.depth}, ${ROOM_TYPE_LABELS[state.roomType] || "room"}`;
-      const nextMobileGameStatus = [
-        roomLabel,
-        `Health ${hp} of ${maxHp}`,
-        `Shield ${shield}`,
-        `Barrier ${barrier}`,
-        `Fury ${furyNow} of ${furyMax}`,
-        `Player row ${Number(state.player.y) + 1}, column ${Number(state.player.x) + 1}`,
-        `${enemyCount} enemies remain`,
-        `Current action: ${interactLabel}`
-      ].join(". ") + ".";
-      if (mobileGameStatusEl.textContent !== nextMobileGameStatus) {
-        mobileGameStatusEl.textContent = nextMobileGameStatus;
-      }
+    const equipped = getCurrentElixirDef();
+    const active = getElixirById(state.player.elixirType);
+    const turns = active ? Math.max(0, Math.floor(state.player.elixirTurns || 0)) : 0;
+    const skillDisplay = (id, skillId) => {
+      const tier = getSkillTier(skillId);
+      const recharge = skillId === "shield" && tier >= 2;
+      const left = recharge ? state.player.shieldChargeRegenTurns : getSkillCooldownRemaining(skillId);
+      return {
+        id, tier, left,
+        duration: recharge ? SHIELD_EPIC_CHARGE_REGEN_TURNS : left ? getSkillCooldownOnCast(skillId) : 0
+      };
+    };
+    mobileExperience?.paintHud({
+      playing: state.phase === "playing", room: state.roomIndex, turn: state.turn,
+      hp, gold, fury: furyNow, furyMax, potions: potionNow, charges: elixirCharges, action: context.action,
+      protection: mobileNumber(shield + Math.max(0, Math.round(state.player.fracturedShieldBarrier || 0))),
+      skills: [skillDisplay("mbtnZ", "dash"), skillDisplay("mbtnX", "aoe"), skillDisplay("mbtnC", "shield")],
+      elixirKind: equipped?.id.split("_")[0] || "",
+      elixirName: [equipped?.name, turns ? `${active.name} active for ${turns} turns` : ""].filter(Boolean).join(", "),
+      elixirTurns: turns
+    });
+
+    if (state.phase === "playing") {
+      actionsEl.textContent = [context.label, context.hint, "Use Look to inspect without moving. Shockwave spends stored Fury."].filter(Boolean).join(" · ");
+      syncMobileFeedback(hp, maxHp, context);
     }
   }
 
@@ -25696,14 +25633,14 @@
     updateRoomVitalRails();
     buildDepthBadge();
     buildSkillsBar();
-    syncMobileCommandDeck();
     buildActionText();
     buildMutatorPanel();
     buildLog();
     buildScreenOverlay();
     syncHdMenuNavigation();
     syncMobileOverlayAccessibility();
-    syncMobileUiState({ forceBoard: isScreenOverlayVisible() });
+    syncMobileUiState();
+    syncMobileCommandDeck();
     mobileExperience?.sync();
     state.uiDirty = false;
   }
@@ -30746,7 +30683,7 @@
       restoreStateFromSnapshot(originalStateSnapshot);
       restoreLocalStorageSnapshot(localStorageSnapshot);
       markUiDirty();
-      syncBgmWithState(true);
+      requestBgmSync(true);
     }
 
     const minDepth = depths.length > 0 ? Math.min(...depths) : 0;
@@ -33113,6 +33050,11 @@
     if (isMobilePortraitBlocked()) return;
     const key = event.key.toLowerCase();
     const isConfirm = key === "enter" || key === " " || key === "spacebar";
+    if (mobileUi.active && isConfirm && event.target?.closest?.("#mobileCommandDeck button, #mobileControls button")) return;
+    if (mobileUi.active && mobileUi.look && !isScreenOverlayVisible() && !document.querySelector(".ranked-v3-overlay:not([hidden])")) {
+      if (key === "escape") toggleMobileLook();
+      return;
+    }
     const isNameInputTarget = state.nameModalOpen && event.target && event.target.id === "nameInput";
     const allowNameTyping = isNameInputTarget && key !== "enter" && key !== "escape";
     const isControl =
@@ -33160,7 +33102,7 @@
       event.preventDefault();
       ensureAudio();
       if (state.phase !== "splash") {
-        syncBgmWithState(true);
+        requestBgmSync(true);
       }
     }
     if (event.repeat) return;
@@ -34033,119 +33975,6 @@
     handleMovementKey(key);
   });
 
-  if (layoutTrackEl) {
-    layoutTrackEl.addEventListener("pointerdown", onMobileSwipePointerDown, { passive: true });
-    layoutTrackEl.addEventListener("pointermove", onMobileSwipePointerMove, { passive: true });
-    layoutTrackEl.addEventListener("pointerup", onMobileSwipePointerEnd, { passive: true });
-    layoutTrackEl.addEventListener("pointercancel", onMobileSwipePointerCancel, { passive: true });
-  }
-  window.addEventListener("pointerup", onMobileSwipePointerEnd, { passive: true });
-  window.addEventListener("pointercancel", onMobileSwipePointerCancel, { passive: true });
-
-  if (mobileDetailsButtonEl) {
-    mobileDetailsButtonEl.addEventListener("click", () => {
-      if (!mobileUi.active || mobileUi.portraitBlocked || isScreenOverlayVisible()) return;
-      dismissMobileSwipeHint();
-      setMobileDetailsOpen(!mobileUi.detailsOpen);
-    });
-  }
-
-  if (mobileMenuButtonEl) {
-    mobileMenuButtonEl.addEventListener("click", () => {
-      setMobileDetailsOpen(false);
-      dismissMobileSwipeHint();
-      if (!mobileExperience?.openMenu()) openMainMenuFromMobileButton();
-      syncMobileUiState({ forceBoard: true });
-    });
-  }
-
-  // Mobile on-screen controls (D-pad + action buttons)
-  function bindMobileButton(id, handler) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    let pendingPointerId = null;
-    let suppressNextClick = false;
-    const isDisabled = () => el.disabled || el.getAttribute("aria-disabled") === "true";
-    const clearPending = (event) => {
-      if (pendingPointerId == null || event.pointerId !== pendingPointerId) return false;
-      mobileUi.buttonPointerIds.delete(pendingPointerId);
-      pendingPointerId = null;
-      el.classList.remove("is-pressed");
-      return true;
-    };
-    el.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "touch" && e.isPrimary === false) return;
-      if (isDisabled()) return;
-      if (mobileUi.buttonPointerIds.size > 0 && !mobileUi.buttonPointerIds.has(e.pointerId)) return;
-      e.preventDefault();
-      pendingPointerId = e.pointerId;
-      mobileUi.buttonPointerIds.add(e.pointerId);
-      el.classList.add("is-pressed");
-      ensureAudio();
-    });
-    el.addEventListener("pointerup", (e) => {
-      if (pendingPointerId !== e.pointerId) return;
-      const rect = el.getBoundingClientRect();
-      const releasedInside = e.clientX >= rect.left
-        && e.clientX <= rect.right
-        && e.clientY >= rect.top
-        && e.clientY <= rect.bottom;
-      clearPending(e);
-      if (releasedInside && !isDisabled()) {
-        suppressNextClick = true;
-        handler(e);
-      }
-    });
-    el.addEventListener("pointercancel", clearPending);
-    el.addEventListener("pointerleave", clearPending);
-    el.addEventListener("click", (event) => {
-      if (suppressNextClick) {
-        suppressNextClick = false;
-        event.preventDefault();
-        return;
-      }
-      if (isDisabled()) return;
-      event.preventDefault();
-      ensureAudio();
-      handler(event);
-    });
-    window.addEventListener("pointerup", clearPending, { passive: true });
-    window.addEventListener("pointercancel", clearPending, { passive: true });
-  }
-
-  const clearMobileButtonPointerId = (event) => {
-    mobileUi.buttonPointerIds.delete(event.pointerId);
-  };
-  window.addEventListener("pointerup", clearMobileButtonPointerId, { passive: true });
-  window.addEventListener("pointercancel", clearMobileButtonPointerId, { passive: true });
-
-  function mobileMoveHandler(dx, dy) {
-    return () => {
-      if (mobileExperience?.isOpen() || mobileUi.detailsOpen || isScreenOverlayVisible()) return;
-      if (state.phase !== "playing") return;
-      if (isTurnInputLocked()) return;
-      if (state.dashAimActive) {
-        tryUseDashSkill(dx, dy);
-        return;
-      }
-      tryMove(dx, dy);
-    };
-  }
-
-  function clearMobileBoardRepeat(pointerId = null) {
-    if (pointerId != null && mobileUi.boardPointerId != null && pointerId !== mobileUi.boardPointerId) {
-      return false;
-    }
-    if (mobileUi.boardRepeatTimer != null) {
-      clearTimeout(mobileUi.boardRepeatTimer);
-      mobileUi.boardRepeatTimer = null;
-    }
-    mobileUi.boardPointerId = null;
-    mobileUi.boardDirection = null;
-    mobileUi.boardRepeatCount = 0;
-    return true;
-  }
-
   function getMobileTouchDirection(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
@@ -34163,114 +33992,203 @@
     return { dx: 0, dy: deltaY < 0 ? -1 : 1 };
   }
 
-  function performMobileActionDirection(direction) {
-    if (!direction || mobileExperience?.isOpen() || mobileUi.detailsOpen) return false;
-    if (isMobilePortraitBlocked()) return false;
-    if (!mobileUi.active || mobileUi.paneIndex !== MOBILE_PANE_BOARD) return false;
-    if (state.phase !== "playing" || isScreenOverlayVisible() || isTurnInputLocked()) return false;
-    if (state.dashAimActive) {
-      tryUseDashSkill(direction.dx, direction.dy);
-      clearMobileBoardRepeat();
-      return true;
-    }
-    tryMove(direction.dx, direction.dy);
-    return true;
+  // A single owner for board, D-pad and HUD. The DOM target can remain
+  // captured after leaving a button, so validate the actual hit on every move.
+  const mobileButtons = new Map();
+  const mobileDirections = {mbtnUp:[0,-1], mbtnDown:[0,1], mbtnLeft:[-1,0], mbtnRight:[1,0]};
+  let mobilePress = null;
+  let compatibilityPointer = null;
+
+  function mobileLayer() {
+    if (!mobileUi.active || document.hidden || isScreenOverlayVisible() ||
+        document.querySelector("dialog[open], .ranked-v3-overlay:not([hidden])")) return null;
+    if (state.phase !== "playing") return ["camp", "dead"].includes(state.phase) ? "restart" : null;
+    if (isTurnInputLocked()) return null;
+    return mobileUi.look ? "look" : state.dashAimActive ? "dash" : "play";
   }
 
-  function scheduleMobileBoardRepeat(pointerId) {
-    if (mobileUi.boardRepeatTimer != null) clearTimeout(mobileUi.boardRepeatTimer);
-    const repeat = () => {
-      if (mobileUi.boardPointerId !== pointerId || !mobileUi.boardDirection) {
-        clearMobileBoardRepeat(pointerId);
-        return;
-      }
-      if (
-        isMobilePortraitBlocked() ||
-        !mobileUi.active ||
-        mobileUi.paneIndex !== MOBILE_PANE_BOARD ||
-        state.phase !== "playing" ||
-        isScreenOverlayVisible()
-      ) {
-        clearMobileBoardRepeat(pointerId);
-        return;
-      }
-      if (mobileUi.boardRepeatCount >= MOBILE_TOUCH_REPEAT_MAX_STEPS) {
-        clearMobileBoardRepeat(pointerId);
-        return;
-      }
-      mobileUi.boardRepeatCount += 1;
-      performMobileActionDirection(mobileUi.boardDirection);
-      if (mobileUi.boardPointerId === pointerId) {
-        mobileUi.boardRepeatTimer = setTimeout(repeat, MOBILE_TOUCH_REPEAT_INTERVAL_MS);
-      }
-    };
-    mobileUi.boardRepeatTimer = setTimeout(repeat, MOBILE_TOUCH_REPEAT_DELAY_MS);
+  function cancelMobilePress() {
+    const press = mobilePress;
+    if (!press) return;
+    mobilePress = null;
+    press.indicator?.classList.remove("is-pressed");
+    if (press.target.hasPointerCapture?.(press.pointerId)) press.target.releasePointerCapture(press.pointerId);
   }
 
-  function onMobileBoardPointerDown(event) {
-    if (event.pointerType !== "touch") return;
-    if (event.isPrimary === false || mobileUi.boardPointerId != null) return;
-    if (isMobilePortraitBlocked()) return;
-    if (!mobileUi.active || mobileUi.paneIndex !== MOBILE_PANE_BOARD) return;
-    if (state.phase !== "playing" || isScreenOverlayVisible() || isTurnInputLocked()) return;
-    const direction = getMobileTouchDirection(event.clientX, event.clientY);
-    if (!direction) return;
-    event.preventDefault();
-    event.stopPropagation();
-    clearMobileBoardRepeat();
-    mobileUi.boardPointerId = event.pointerId;
-    mobileUi.boardDirection = direction;
-    mobileUi.boardRepeatCount = 0;
-    try {
-      canvas.setPointerCapture(event.pointerId);
-    } catch {
-      // Synthetic QA pointers and older mobile browsers may not expose capture.
+  function validateMobilePress() {
+    if (!mobilePress) return;
+    const p = mobilePress;
+    if (p.layer !== mobileLayer() || p.room !== state.roomIndex || p.depth !== state.depth ||
+        (p.target.id === "mbtnE" && p.context !== mobileContext().action) ||
+        p.portal !== state.portal || p.turn !== state.turn || p.x !== state.player.x || p.y !== state.player.y) {
+      cancelMobilePress();
     }
-    ensureAudio();
-    performMobileActionDirection(direction);
-    if (mobileUi.boardPointerId === event.pointerId) {
-      scheduleMobileBoardRepeat(event.pointerId);
+  }
+
+  function mobileAction(target, layer, event) {
+    if (!layer || !target) return null;
+    const id = target.id;
+    if (layer === "restart" || id === "mbtnR") return layer === "restart" && id === "mbtnR" ? mobileButtons.get(id) : null;
+    if (target === canvas) {
+      if (event.pointerType !== "touch") return null;
+      if (layer === "look") {
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.floor((event.clientX - rect.left) * CANVAS_SIZE / rect.width / TILE);
+        const y = Math.floor((event.clientY - rect.top) * CANVAS_SIZE / rect.height / TILE);
+        return () => mobileExperience.inspect(x, y);
+      }
+      if (!mobileUi.boardTap) return null;
+      const dir = getMobileTouchDirection(event.clientX, event.clientY);
+      if (!dir) return null;
+      const arrow = Object.keys(mobileDirections).find(key => {
+        const [dx,dy] = mobileDirections[key];
+        return dx === dir.dx && dy === dir.dy;
+      });
+      return {run: mobileButtons.get(arrow), indicator: document.getElementById(arrow)};
     }
+    if (!mobileButtons.has(id) || target.disabled || !target.getClientRects().length) return null;
+    if (layer === "look" && !["mobileLookButton","mbtnE","mobileMenuButton","mobileDetailsButton","mobileLogButton"].includes(id)) return null;
+    if (layer === "dash" && !mobileDirections[id] && id !== "mbtnZ") return null;
+    if (id === "mbtnE" && !mobileContext().action) return null;
+    return mobileButtons.get(id);
   }
 
   function onMobileBoardPointerEnd(event) {
-    if (mobileUi.boardPointerId == null || event.pointerId !== mobileUi.boardPointerId) return;
-    event.preventDefault();
-    event.stopPropagation();
-    clearMobileBoardRepeat(event.pointerId);
+    if (event.pointerId === mobilePress?.pointerId) cancelMobilePress();
   }
 
-  bindMobileButton("mbtnUp", mobileMoveHandler(0, -1));
-  bindMobileButton("mbtnDown", mobileMoveHandler(0, 1));
-  bindMobileButton("mbtnLeft", mobileMoveHandler(-1, 0));
-  bindMobileButton("mbtnRight", mobileMoveHandler(1, 0));
+  function checkMobileHit(event) {
+    if (mobilePress?.pointerId !== event.pointerId) return false;
+    validateMobilePress();
+    if (!mobilePress) return false;
+    const {target, startX, startY} = mobilePress;
+    if (!target.contains(document.elementFromPoint(event.clientX, event.clientY)) ||
+        (target === canvas && Math.hypot(event.clientX - startX, event.clientY - startY) > 12)) {
+      cancelMobilePress();
+      return false;
+    }
+    return true;
+  }
+
+  window.addEventListener("pointerdown", event => {
+    if (event.isPrimary !== false) compatibilityPointer = null;
+    if (!mobileUi.active || event.button !== 0) return;
+    const target = event.target.closest?.("button,canvas");
+    if (target !== canvas && !mobileButtons.has(target?.id)) return;
+    if (event.isPrimary === false || mobilePress) { event.preventDefault(); return; }
+    compatibilityPointer = event.pointerId;
+    const layer = mobileLayer();
+    const action = mobileAction(target, layer, event);
+    if (!action) return;
+    event.preventDefault();
+    const indicator = action.indicator || target;
+    mobilePress = {pointerId:event.pointerId, target, indicator, run:action.run || action,
+      startX:event.clientX, startY:event.clientY, layer, room:state.roomIndex, depth:state.depth,
+      context:target.id === "mbtnE" ? mobileContext().action : null,
+      portal:state.portal, turn:state.turn, x:state.player.x, y:state.player.y};
+    indicator.classList.add("is-pressed");
+    try { target.setPointerCapture(event.pointerId); } catch { /* Window listeners also cover uncaptured events. */ }
+    ensureAudio();
+  }, true);
+  window.addEventListener("pointermove", checkMobileHit, true);
+  window.addEventListener("pointerup", event => {
+    if (!checkMobileHit(event)) return;
+    const {run, target} = mobilePress;
+    cancelMobilePress();
+    if (target !== canvas) target.focus({preventScroll:true});
+    else if (mobileUi.look) document.getElementById("mobileLookButton").focus({preventScroll:true});
+    run();
+  }, true);
+  for (const name of ["pointercancel", "lostpointercapture"]) window.addEventListener(name, onMobileBoardPointerEnd, true);
+  for (const name of ["blur", "pagehide", "orientationchange", "resize"]) window.addEventListener(name, cancelMobilePress);
+  document.addEventListener("visibilitychange", cancelMobilePress);
+  canvas.addEventListener("pointerleave", onMobileBoardPointerEnd);
+
+  window.addEventListener("click", event => {
+    // Some touch browsers emit detail 0. Match the originating pointer first.
+    // Keyboard and assistive activation have no matching physical pointer.
+    if (compatibilityPointer !== null && (event.pointerId === compatibilityPointer ||
+        (event.detail && (!event.pointerId || event.sourceCapabilities?.firesTouchEvents)))) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      compatibilityPointer = null;
+      return;
+    }
+  }, true);
+
+  function activateMobileButton(event) {
+    const target = event.target.closest?.("button");
+    if (!mobileUi.active || !mobileButtons.has(target?.id)) return;
+    event.preventDefault();
+    if (event.detail || mobilePress) return;
+    const run = mobileAction(target, mobileLayer(), event);
+    if (run) { ensureAudio(); run(); }
+  }
+  mobileControlsEl.addEventListener("click", activateMobileButton);
+  mobileDetailsButtonEl.addEventListener("click", activateMobileButton);
+  mobileMenuButtonEl.addEventListener("click", activateMobileButton);
+  document.getElementById("mobileLogButton").addEventListener("click", activateMobileButton);
+
+  for (const [id,[dx,dy]] of Object.entries(mobileDirections)) {
+    mobileButtons.set(id, () => {
+      if (state.dashAimActive) tryUseDashSkill(dx, dy);
+      else tryMove(dx, dy);
+    });
+  }
 
   const dispatchCanonicalMobileKey = (key) => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
   };
   for (const key of ["z", "x", "c", "f", "g", "e", "q"]) {
-    bindMobileButton(`mbtn${key.toUpperCase()}`, () => {
-      if (mobileExperience?.isOpen()) return;
-      if (key === "e" && isOnPortal() && mobileExperience?.openPortal()) return;
+    mobileButtons.set(`mbtn${key.toUpperCase()}`, () => {
+      if (key === "e") {
+        const {action} = mobileContext();
+        if (action === "portal") return mobileExperience.openPortal();
+        if (action === "power") return mobileExperience.openPower();
+        if (action === "list") return mobileExperience.inspect();
+        if (action !== "interact") return;
+      }
       dispatchCanonicalMobileKey(key);
     });
   }
-  mobileExperience = window.DungeonMobileExperience?.create({
-    read: () => ({
-      enabled: mobileUi.active, phase: state.phase, depth: state.depth,
-      onPortal: isOnPortal(), cleared: state.roomCleared, enemies: state.enemies.length,
-      location: `${state.depth}:${state.roomIndex}:${state.player.x}:${state.player.y}`,
-      blocked: isTurnInputLocked() || isScreenOverlayVisible() || mobileUi.detailsOpen || state.dashAimActive,
-      automated: isObserverBotActive(),
-      canDescend: state.depth < MAX_DEPTH && (!state.onlineV3Ranked || Boolean(state.onlineV3NextDirective)),
-      interactable: isOnPortal() || isOnMerchant() || isOnForge() || isOnPact() || isOnShrine() || Boolean(getChestAt(state.player.x, state.player.y)),
-      hp: Math.max(0, Math.round(state.player.hp)), maxHp: Math.max(1, Math.round(state.player.maxHp)),
-      lossRatio: getEmergencyExtractLossRatio()
-    }),
-    sendKey: dispatchCanonicalMobileKey, onMenu: openMainMenuFromMobileButton,
-    onDetails: () => setMobileDetailsOpen(true), stopMovement: clearMobileBoardRepeat
+  function toggleMobileLook() {
+    cancelMobilePress();
+    mobileUi.look = !mobileUi.look;
+    syncMobileCommandDeck();
+  }
+  mobileButtons.set("mobileLookButton", toggleMobileLook);
+  mobileButtons.set("mobileDetailsButton", () => mobileExperience.details("Build"));
+  mobileButtons.set("mobileLogButton", () => mobileExperience.details("Log"));
+  mobileButtons.set("mobileMenuButton", () => {
+    if (mobileUi.look) toggleMobileLook();
+    mobileExperience.openMenu();
   });
-  bindMobileButton("mbtnR", () => {
+  mobileExperience = window.DungeonMobileExperience?.create({
+    read: () => {
+      const context = mobileUi.active ? mobileContext() : {};
+      return {
+        enabled: mobileUi.active, phase: state.phase, depth: state.depth,
+        onPortal: isOnPortal(), cleared: state.roomCleared, enemies: state.enemies.length,
+        location: `${state.depth}:${state.roomIndex}:${state.player.x}:${state.player.y}`,
+        blocked: isTurnInputLocked() || isScreenOverlayVisible() || state.dashAimActive,
+        automated: isObserverBotActive(),
+        canDescend: state.depth < MAX_DEPTH && (!state.onlineV3Ranked || Boolean(state.onlineV3NextDirective)),
+        power: context.action === "power", powerCost: context.hint,
+        boardTap: mobileUi.boardTap, atLimit: state.depth >= MAX_DEPTH,
+        hp: Math.max(0, Math.round(state.player.hp)), maxHp: Math.max(1, Math.round(state.player.maxHp)),
+        lossRatio: getEmergencyExtractLossRatio()
+      };
+    },
+    sendKey: dispatchCanonicalMobileKey, onMenu: openMainMenuFromMobileButton,
+    targets: mobileTargets, stopMovement: cancelMobilePress,
+    setMobileDetailsOpen(open) {
+      document.body.classList.toggle("mobile-details-open", open);
+      mobileDetailsButtonEl.setAttribute("aria-expanded", String(open));
+      hideHdUiTooltip();
+    },
+    toggleBoardTap: () => { mobileUi.boardTap = !mobileUi.boardTap; }
+  });
+  mobileButtons.set("mbtnR", () => {
     if (isMobilePortraitBlocked()) return;
     if (state.phase === "camp") {
       openCampStartDepthPrompt();
@@ -34316,7 +34234,7 @@
       activateMenuOption();
       return;
     }
-    syncBgmWithState(true);
+    requestBgmSync(true);
   });
 
   if (screenOverlayEl) {
@@ -34618,13 +34536,8 @@
   [leftResourceRailEl, potionResourceRailEl].forEach(bindHdUiTooltipSurface);
   bindHdUiTooltipSurface(screenOverlayEl);
 
-  canvas.addEventListener("pointerdown", onMobileBoardPointerDown);
-  canvas.addEventListener("pointerup", onMobileBoardPointerEnd);
-  canvas.addEventListener("pointercancel", onMobileBoardPointerEnd);
-  canvas.addEventListener("pointerleave", onMobileBoardPointerEnd);
-  canvas.addEventListener("lostpointercapture", onMobileBoardPointerEnd);
-
   canvas.addEventListener("pointermove", (event) => {
+    if (mobileUi.active && event.pointerType === "touch") return;
     if (state.phase !== "playing") {
       hoveredEnemy = null;
       hideHdEnemyTooltip();
@@ -34657,10 +34570,13 @@
   });
 
   function handleViewportChange() {
+    cancelMobilePress();
     hideHdUiTooltip();
     hideHdEnemyTooltip();
     updateCanvasScale();
-    syncMobileUiState({ forceBoard: isScreenOverlayVisible() });
+    syncMobileUiState();
+    mobileExperience?.layout();
+    mobileExperience?.sync();
   }
 
   function renderGameToText() {
@@ -34881,7 +34797,7 @@
   state.log = [];
   initializeGraphicsMode();
   handleViewportChange();
-  syncBgmWithState();
+  requestBgmSync();
   markUiDirty();
   bootstrapScenarioOverride();
   requestAnimationFrame(frame);

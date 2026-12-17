@@ -488,7 +488,24 @@
       : false;
   }
 
+  const mobileView = () => root?.document?.body?.classList.contains("mobile-touch");
+  const reducedMotion = root?.matchMedia?.("(prefers-reduced-motion: reduce)");
+
+  // Small pools of light use render coordinates, including in-flight tweens.
+  function groundLight(ctx, x, y, radius, color, height = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, height);
+    const light = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+    light.addColorStop(0, color);
+    light.addColorStop(1, "transparent");
+    ctx.fillStyle = light;
+    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+    ctx.restore();
+  }
+
   function drawObjectsLayer(context, snapshot, assets) {
+    const mobile = mobileView();
     const visual = snapshot && typeof snapshot === "object" ? snapshot : {};
     const theme = getEnvironmentTheme(visual.depth);
     const floorPattern = Array.isArray(visual.floorPattern) ? visual.floorPattern : [];
@@ -553,8 +570,11 @@
       const panelX = Math.max(8, Math.min(boardWidth - panelWidth - 8, chestCenterX - panelWidth * 0.5));
       const panelY = Math.max(8, (Number(chest.y) - 2) * TILE_SIZE + 8);
       const accent = isPower ? "#d55cff" : "#7de8d4";
+      const confirmTitle = root?.document?.body?.classList.contains("mobile-touch")
+        ? "REVIEW POWER"
+        : "POWER \u2014 PRESS E TO CONFIRM";
       const title = isPower
-        ? (chest.confirmPending ? "POWER \u2014 PRESS E TO CONFIRM" : "POWER \u2014 Epic+ Relic Choice")
+        ? (chest.confirmPending ? confirmTitle : "POWER \u2014 Epic+ Relic Choice")
         : "MERCY \u2014 Recovery";
       const detailLines = isPower
         ? ["-15% Max HP for 100 turns"]
@@ -654,6 +674,9 @@
       }
       if (!chest.opened) {
         drawCrossroadsChoiceLabel(chest);
+        if (mobile && !chest.locked) {
+          groundLight(context, (chest.x + .5) * TILE_SIZE, (chest.y + .65) * TILE_SIZE, 37, "#ffb94b60");
+        }
         drawSpecialChestAura(chest);
         let specialDrawn = false;
         if (chest.type === "crossroads_power" || chest.type === "crossroads_mercy") {
@@ -786,6 +809,11 @@
       const commonFrameKey = "object.common.portal.frame";
       const commonSwirlKey = `object.common.portal.${swirlState}`;
       const portalRenderSize = ["default", "warden"].includes(kind) ? TILE_SIZE * 1.5 : TILE_SIZE * 2;
+      if (mobile && active) {
+        const pulse = reducedMotion?.matches ? 0 : Math.sin((Number(visual.nowMs) || 0) / 540);
+        groundLight(context, (visual.portal.x + .5) * TILE_SIZE, (visual.portal.y + .35) * TILE_SIZE,
+          portalRenderSize * (.74 + pulse * .06), "#805aff88");
+      }
       const separatedAvailable = active && getAsset(assets, frameKey) && getAsset(assets, swirlKey);
       const commonSeparatedAvailable = active && getAsset(assets, commonFrameKey) && getAsset(assets, commonSwirlKey);
       if (separatedAvailable || commonSeparatedAvailable) {
@@ -1194,6 +1222,7 @@
   }
 
   function drawEnemiesLayer(context, snapshot, assets) {
+    const mobile = mobileView();
     presentationApi?.drawDeaths(context, snapshot, assets);
     const enemies = snapshot && Array.isArray(snapshot.enemies) ? snapshot.enemies : [];
     let drewKnown = false;
@@ -1219,6 +1248,10 @@
       const renderSize = isElite ? Math.round(baseRenderSize * 1.2) : baseRenderSize;
       const drawX = logicalX * TILE_SIZE + TILE_SIZE * 0.5 - renderSize * 0.5;
       const drawY = logicalY * TILE_SIZE + TILE_SIZE - renderSize;
+      if (mobile && ["move", "attack", "cast"].includes(selection.clip)) {
+        groundLight(context, drawX + renderSize / 2, drawY + renderSize * .82,
+          Math.min(42, renderSize * .6), "#fe835987", .48);
+      }
       if (isBoss) drawProtectionPass(context, snapshot, assets, enemy, logicalX, logicalY, "rear");
       if (enemy.type === "blacksmith_guardian" && enemy.blacksmithOverheated === true) {
         const auraFrame = (Math.floor(Math.max(0, Number(snapshot && snapshot.nowMs) || 0) / 120) % 4) + 1;
@@ -1396,8 +1429,27 @@
     }
     const drawX = logicalX * TILE_SIZE + TILE_SIZE * 0.5 - PLAYER_RENDER_SIZE * 0.5;
     const drawY = logicalY * TILE_SIZE + TILE_SIZE - PLAYER_RENDER_SIZE;
+    const lightPlayer = mobileView() && Number.isFinite(drawX) && Number.isFinite(drawY);
     if (Number.isFinite(drawX) && Number.isFinite(drawY)) {
+      if (lightPlayer) {
+        const cx = drawX + motion.x + PLAYER_RENDER_SIZE * .5;
+        const cy = drawY + motion.y + PLAYER_RENDER_SIZE * .86;
+        groundLight(context, cx, cy - 18, 45, "#ffda8b70");
+        groundLight(context, cx, cy, 27, "#000000e0", .36);
+        context.save();
+        context.beginPath();
+        context.ellipse(cx, cy, 22, 8, 0, 0, Math.PI * 2);
+        context.strokeStyle = "#ffda8bb0";
+        context.lineWidth = 1.8;
+        context.stroke();
+        context.restore();
+      }
       drawProtectionPass(context, snapshot, assets, player, logicalX, logicalY, "rear");
+    }
+    if (lightPlayer) {
+      context.save();
+      context.shadowColor = player.hitFlash > 0 ? "#ff6552" : "#ffda8b";
+      context.shadowBlur = 4;
     }
     const drawn = Number.isFinite(drawX) && Number.isFinite(drawY)
       ? drawAsset(
@@ -1410,6 +1462,7 @@
           PLAYER_RENDER_SIZE
         )
       : false;
+    if (lightPlayer) context.restore();
     if (!drawn) drawDiagnosticActor(context, player, "#d8c7ff");
     else presentationApi?.drawActorStatuses(context, player, { x: drawX + motion.x, y: drawY + motion.y, size: PLAYER_RENDER_SIZE }, snapshot.nowMs);
     if (Number.isFinite(drawX) && Number.isFinite(drawY)) {

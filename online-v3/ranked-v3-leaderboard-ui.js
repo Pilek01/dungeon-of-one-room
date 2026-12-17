@@ -566,6 +566,7 @@
       panel.setAttribute("data-placement", placement);
     };
 
+    const touch = () => documentRef?.body?.classList?.contains?.("mobile-touch");
     const show = (anchor) => {
       const content = navAttr(anchor, "data-record-tooltip");
       if (!content) return;
@@ -580,7 +581,10 @@
           ? "mutators"
           : "equipment-" + navAttr(anchor, "data-relic-index")
       );
-      place(anchor);
+      if (touch()) {
+        const row = anchor.closest?.(".ranked-v3-inspect-chronicle-row,.ranked-v3-inspect-equipment") || anchor;
+        row.after?.(panel);
+      } else place(anchor);
     };
 
     const hide = () => {
@@ -594,12 +598,14 @@
       else hide();
     };
     const onPointerover = (event) => {
+      if (touch()) return;
       const anchor = anchorForTarget(event?.target);
       if (!anchor || anchorForTarget(event?.relatedTarget) === anchor) return;
       hoveredAnchor = anchor;
       show(anchor);
     };
     const onPointerout = (event) => {
+      if (touch()) return;
       const anchor = anchorForTarget(event?.target);
       if (!anchor) return;
       const nextAnchor = anchorForTarget(event?.relatedTarget);
@@ -608,12 +614,14 @@
       showActive();
     };
     const onFocusin = (event) => {
+      if (touch() && !event.target.matches?.(":focus-visible")) return;
       const anchor = anchorForTarget(event?.target);
       if (!anchor || anchorForTarget(event?.relatedTarget) === anchor) return;
       focusedAnchor = anchor;
       show(anchor);
     };
     const onFocusout = (event) => {
+      if (touch()) return;
       const anchor = anchorForTarget(event?.target);
       if (!anchor) return;
       const nextAnchor = anchorForTarget(event?.relatedTarget);
@@ -622,6 +630,15 @@
       showActive();
     };
 
+    const onInspectTap = event => {
+      if (!touch()) return;
+      const anchor = anchorForTarget(event.target);
+      if (!anchor) return;
+      focusedAnchor = anchor;
+      show(anchor);
+      panel.scrollIntoView?.({ block: "nearest" });
+    };
+    rootNode.addEventListener("click", onInspectTap);
     rootNode.addEventListener("pointerover", onPointerover);
     rootNode.addEventListener("pointerout", onPointerout);
     rootNode.addEventListener("focusin", onFocusin);
@@ -630,6 +647,7 @@
       hide,
       refresh: showActive,
       destroy: () => {
+        rootNode.removeEventListener?.("click", onInspectTap);
         rootNode.removeEventListener?.("pointerover", onPointerover);
         rootNode.removeEventListener?.("pointerout", onPointerout);
         rootNode.removeEventListener?.("focusin", onFocusin);

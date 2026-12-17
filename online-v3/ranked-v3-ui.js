@@ -110,6 +110,20 @@
     } : null;
   }
 
+  // The runtime owns the offer and the callback. A rendered choice is only
+  // a preview until the same offer is still present at confirmation time.
+  function choiceToken(snapshot, id) {
+    const state = snapshot?.publicState;
+    if (!state || snapshot.pendingOperation || !id) return null;
+    const offer = state.relicReplacement || state.relicOffer || state.metaTransactionOffer || state.startingRelicOffer;
+    const item = (offer?.choices || offer?.publicChoices || []).find(
+      choice => (choice.replacementChoiceId || choice.choiceId) === id
+    );
+    const token = offer?.offerId || offer?.transactionId || item?.transactionId;
+    if (!item || !token || (state.metaTransactionOffer === offer && item.status !== "available")) return null;
+    return JSON.stringify([snapshot.runId || state.runId, snapshot.revision, token, id, item.transactionId, item.relicId, item.cost]);
+  }
+
   function createUi(documentRef = globalThis.document) {
     const entry = createElement(documentRef, "button", "ranked-v3-entry", "Ranked (Online)");
     entry.type = "button";
@@ -128,6 +142,16 @@
     overlay.addEventListener("keydown", (event) => {
       if (overlay.hidden) return;
       event.stopPropagation();
+      if (event.key === "Tab" && onTouch() && overlay.dataset.view !== "sync") {
+        const controls = [...overlay.querySelectorAll("button:enabled,input:enabled,[tabindex='0']")]
+          .filter(node => node.tabIndex >= 0 && !node.disabled && node.getClientRects().length);
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (!first || documentRef.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }
       if (event.key === "Escape" && overlay.dataset.view === "reference-plate") {
         event.preventDefault();
         setOpen(false);
@@ -148,6 +172,7 @@
     }
 
     function setView(view) {
+      presentation++;
       const normalized = String(view || "message");
       overlay.dataset.view = normalized;
       body.className = normalized === "relic"
@@ -165,7 +190,12 @@
       ].filter(Boolean).join(" ");
     }
 
+    const onTouch = () => documentRef.body.classList?.contains?.("mobile-touch");
+    let opener;
+    let presentation = 0;
     function setOpen(open) {
+      if (onTouch() && open && overlay.hidden) opener = documentRef.activeElement;
+      if (!open) presentation++;
       if (!open && overlay.contains(documentRef.activeElement)) {
         documentRef.activeElement?.blur?.();
       }
@@ -173,6 +203,10 @@
       const sync = open && overlay.dataset.view === "sync";
       documentRef.body.classList.toggle("ranked-v3-modal-open", open && !sync);
       documentRef.body.classList.toggle("ranked-v3-sync-open", sync);
+      if (onTouch() && !open) {
+        if (opener?.isConnected) opener.focus?.({ preventScroll: true });
+        opener = null;
+      }
     }
 
     function moveActionFocus(offset) {
@@ -292,6 +326,17 @@
       clear(body);
       clear(actions);
       const list = createElement(documentRef, "div", "ranked-v3-choice-list");
+      const mobile = onTouch();
+      const revision = presentation;
+      const snapshot = () => root?.DungeonOnlineV3?.getSnapshot?.();
+      const initial = mobile ? snapshot() : null;
+      const tokens = mobile ? safeChoices.map(choice => choiceToken(initial,choice.choiceId)) : [];
+      const confirm = mobile ? createElement(documentRef,"button","ranked-v3-button touch-confirm","Select an option") : null;
+      if (confirm) {
+        confirm.type = "button";
+        confirm.disabled = true;
+        actions.append(confirm);
+      }
       if (hasRelics) list.classList.add("relic-draft-grid", "relic-draft-grid-standard");
       let selectedIndex = 0;
       let locked = false;
@@ -304,15 +349,32 @@
           row.classList.toggle("hd-nav-selected", selected);
           row.setAttribute("aria-selected", String(selected));
         });
+        if (confirm && !locked) {
+          const label = rows[selectedIndex].querySelector("strong")?.textContent;
+          text(confirm, "Confirm " + (label || "choice"));
+          confirm.disabled = false;
+        }
         if (focus) rows[selectedIndex].focus();
       };
       const activate = (index) => {
-        if (locked || !rows[index]) return;
+        if (locked || !rows[index] || (mobile && (presentation !== revision || overlay.hidden))) return;
+        if (mobile) {
+          const id = safeChoices[index].choiceId;
+          if (!tokens[index] || tokens[index] !== choiceToken(snapshot(),id)) {
+            confirm.disabled = true;
+            text(status, "Offer changed. Wait for the current choices.");
+            return;
+          }
+          for (const control of [...rows,...actions.querySelectorAll("button")]) control.disabled = true;
+          text(confirm, "Confirming…");
+        }
         locked = true;
         onChoose(String(safeChoices[index]?.choiceId || ""));
       };
+      if (confirm) confirm.addEventListener("click", () => activate(selectedIndex));
+      const pick = mobile ? index => { if (!locked && revision === presentation) select(index,false); } : activate;
       safeChoices.forEach((choice, index) => {
-        const row = buildChoice(choice, index, hasRelics, activate);
+        const row = buildChoice(choice, index, hasRelics, pick);
         rows.push(row);
         list.append(row);
       });
@@ -325,20 +387,22 @@
           select(selectedIndex - 1);
         } else if (["Enter", " "].includes(event.key)) {
           event.preventDefault();
-          activate(selectedIndex);
+          pick(selectedIndex);
         } else if (/^[1-9]$/u.test(event.key)) {
           const index = Number(event.key) - 1;
           if (rows[index]) {
             event.preventDefault();
             select(index, false);
-            activate(index);
+            pick(index);
           }
         }
       });
       body.append(list);
       setOpen(true);
-      select(0, false);
-      root?.requestAnimationFrame?.(() => rows[0]?.focus());
+      if (!mobile) select(0, false);
+      root?.requestAnimationFrame?.(() => {
+        if (!mobile || presentation === revision) rows[0]?.focus();
+      });
     }
 
     function showContent(heading, message, content, controls = []) {
@@ -371,5 +435,5 @@
     });
   }
 
-  return Object.freeze({ createUi, deriveHudRunStatus, relicDetails, playerText });
+  return Object.freeze({ createUi, deriveHudRunStatus, relicDetails, playerText, choiceToken });
 });

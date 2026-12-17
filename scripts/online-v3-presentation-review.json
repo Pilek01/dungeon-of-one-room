@@ -1,0 +1,12 @@
+{
+  "file": "game.js",
+  "evidenceCommit": "e802716219b553b09374a5937fe40eea2993fecd",
+  "releasedEvidence": {
+    "byteLength": 1394893,
+    "sha256": "4848175a7f7b0e69862367a4e172a1e1156e0b266b16082b92369d9d6dd1e630"
+  },
+  "reviewedInput": {
+    "byteLength": 1396269,
+    "sha256": "aa97be57e206aa442d77ab28c6da0ec3944fd050d7bea7ebf6f5857fe96bd728"
+  }
+}

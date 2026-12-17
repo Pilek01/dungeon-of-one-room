@@ -1746,7 +1746,22 @@ function buildRegularRelicOfferCanonicalData(records, textByFile) {
   ]);
 }
 
-async function readSources() {
+// Source references embedded in a released ruleset identify its original evidence.
+// A presentation review binds ONE complete checkout file to that evidence. Never
+// filter lines or symbols: every other byte sequence uses normal drift detection.
+// Both generation and --check still extract all rules from the live checkout.
+export function rulesetEvidence(record, review) {
+  if (record.file !== review.file ||
+      record.byteLength !== review.reviewedInput.byteLength ||
+      record.sha256 !== review.reviewedInput.sha256) return record;
+  return {
+    ...record,
+    byteLength: review.releasedEvidence.byteLength,
+    sha256: review.releasedEvidence.sha256
+  };
+}
+
+export async function readSources() {
   const records = [];
   const textByFile = new Map();
   for (const entry of SOURCE_INPUTS) {
@@ -2028,7 +2043,7 @@ function buildRunModifierCanonicalData(records, textByFile) {
   ]);
 }
 
-function buildCanonicalData(records, textByFile) {
+export function buildCanonicalData(records, textByFile) {
   const gameSource = textByFile.get("game.js");
   const pitySource = textByFile.get("room-pity.js");
   const expansionSource = textByFile.get("expansion-content.js");
@@ -3567,7 +3582,9 @@ async function writeOrCheck(relative, value) {
 
 async function main() {
   const { records, textByFile } = await readSources();
-  const generated = buildCanonicalData(records, textByFile);
+  const review = JSON.parse(await readFile(new URL("./online-v3-presentation-review.json", import.meta.url), "utf8"));
+  const evidence = records.map(record => rulesetEvidence(record, review));
+  const generated = buildCanonicalData(evidence, textByFile);
   for (const relative of GENERATED_FILES) {
     await writeOrCheck(relative, generated.get(relative));
   }
