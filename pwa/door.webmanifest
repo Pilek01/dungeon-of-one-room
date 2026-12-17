@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Dungeon of One Room",
+  "short_name": "DOOR",
+  "description": "A turn-based dungeon crawler. One room. One chance. One last descent.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#090807",
+  "theme_color": "#090807",
+  "categories": ["games"],
+  "icons": [
+    { "src": "door-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "door-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "door-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

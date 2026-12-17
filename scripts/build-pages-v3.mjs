@@ -98,7 +98,7 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
   await cp(path.join(root, entry.name), path.join(output, entry.name));
 }
 
-for (const directory of ["assets", "render", "online-v3"]) {
+for (const directory of ["assets", "render", "online-v3", "pwa"]) {
   // Current-tree QA must include new runtime files before they are committed.
   // Release builds retain their tracked-only asset boundary.
   const runtimeFiles = execFileSync(
@@ -147,6 +147,28 @@ const gameScript = '  <script src="game.js"></script>';
 const rewardRecorderScript = '  <script src="online-v3/ranked-v3-recorder.js"></script>';
 if (!index.includes(gameScript)) throw new Error("Missing production game script.");
 index = index.replace(gameScript, `${rewardRecorderScript}\n${gameScript}`);
+// Keep the app shell and build marker on Pages only. Each navigation
+// revalidates the entry document. JS and CSS use the checkout revision.
+const appVersion = config.match(/window\.GAME_VERSION\s*=\s*"([^"]+)"/u)?.[1];
+if (!appVersion) throw new Error("Missing game version for mobile updates.");
+await writeFile(path.join(output, "release.json"), JSON.stringify({
+  version: appVersion, commit: buildCommit, date: buildCommitDate
+}) + "\n");
+await writeFile(path.join(output, "_headers"), `/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/release.json
+  Cache-Control: no-store
+/pwa/door.webmanifest
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json
+`);
+index = index.replace("</head>", `  <link rel="manifest" href="pwa/door.webmanifest" />
+  <link rel="apple-touch-icon" href="pwa/door-180.png" />
+  <link rel="stylesheet" href="pwa/launcher.css" />
+</head>`).replace("</body>", `  <script src="pwa/launcher.js"></script>
+</body>`);
 index = versionLinkedFirstPartyAssets(index, buildCommit);
 await writeFile(indexPath, index, "utf8");
 

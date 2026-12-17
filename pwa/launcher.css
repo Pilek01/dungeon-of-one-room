@@ -1,0 +1,135 @@
+/* Installed windows use the regular gate. Browser controls replace its prompt. */
+#doorLaunch, #doorNotice .door-actions {
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+#doorLaunch {
+  position:absolute;
+  bottom:calc(59px + env(safe-area-inset-bottom,0px));
+  inset-inline:0;
+  margin:auto;
+  width:min(440px,100% - 12px);
+}
+#bootScreen:has(#doorLaunch):not(.loading,.hd-load-failed) .boot-press,
+#bootScreen:is(.loading,.hd-load-failed,.fading) #doorLaunch,
+#doorNotice:not([open]), #doorNotice[data-kind=update] .door-hide,
+#doorNotice ol:empty, #doorLaunch button[hidden] {display:none}
+#doorLaunch button, #doorNotice button {
+  appearance:none;
+  min-height:48px;
+  flex:1 1 124px;
+  cursor:pointer;
+  touch-action:manipulation;
+  padding:10px 8px;
+  background:linear-gradient(#44392e55,#0909099c),url("../assets/hd/ui/abyssal-gothic/panel-texture.png") center / 260px;
+  border:1px solid transparent;
+  border-image:url("../assets/hd/ui/mobile/gothic/gothic-button-frame.png") 30% 12% / 10px 13px;
+  color:#e7d8c6;
+  font:bold clamp(13px,3.8vw,15px)/1.16 Georgia,serif;
+  font-variant:small-caps;
+  text-shadow:0 2px 2px #000;
+  background-clip:padding-box;
+  box-shadow:0 3px 8px #000;
+}
+#doorLaunch .door-primary, #doorNotice .door-primary {
+  background:linear-gradient(#76512999,#271407b0),url("../assets/hd/ui/abyssal-gothic/panel-texture.png") center / 240px;
+  color:#ffe3a2;
+  box-shadow:inset 0 0 18px #ffae432c,0 2px 10px #000;
+}
+#doorLaunch .door-browser, #doorNotice .door-hide {
+  flex-basis:100%;
+  color:#dfd3bf;
+  background:radial-gradient(ellipse,#000a,transparent 71%);
+  font:14px/1.2 system-ui,sans-serif;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  border:0;
+  box-shadow:none;
+}
+body.mobile-touch #bootScreen .boot-press {
+  text-align:center;
+  bottom:calc(68px + env(safe-area-inset-bottom,0px));
+}
+body.mobile-touch #bootScreen .boot-press::before,
+body.mobile-touch #bootScreen .boot-press::after {content:"◆";transform:translateY(-50%)}
+#doorLaunch button:active, #doorNotice button:active {filter:brightness(1.45)}
+#doorLaunch button:focus-visible, #doorNotice button:focus-visible {outline:2px solid #ffdc94;outline-offset:-4px}
+#doorLaunch .door-install::before {
+  content:"";
+  display:inline-block;
+  vertical-align:-4px;
+  width:18px;
+  height:18px;
+  margin-right:6px;
+  background:#e9c585;
+  clip-path:polygon(43% 0,57% 0,57% 48%,73% 32%,82% 41%,50% 73%,18% 41%,27% 32%,43% 48%,43% 0,0 0,0 65%,11% 65%,11% 86%,89% 86%,89% 65%,100% 65%,100% 100%,0 100%,0 0);
+}
+#doorNotice {
+  box-sizing:border-box;
+  width:min(430px,94vw);
+  max-height:92vh;
+  max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  overflow:auto;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+  padding:24px;
+  color:#eee0c8;
+  margin:auto;
+  border:1px solid transparent;
+  border-image:url("../assets/hd/ui/abyssal-gothic/section-plaque.png") 95 / 16px;
+  background:radial-gradient(ellipse at 50% 0,#82471c40,transparent 65%),#121110 url("../assets/hd/ui/abyssal-gothic/panel-texture.png") center / 320px;
+  font:15px/1.42 system-ui,sans-serif;
+  text-align:center;
+  box-shadow:0 14px 52px black;
+}
+#doorNotice::backdrop {background:#030303d9}
+#doorNotice .door-head {display:flex;align-items:center;justify-content:center;gap:12px}
+#doorNotice img {border-radius:50%}
+#doorNotice h2 {margin:0;color:#ffdfa3;font:bold small-caps 22px/1.1 Georgia,serif;text-shadow:0 2px 3px black}
+#doorNotice p {margin:14px 0;white-space:pre-line}
+#doorNotice ol {text-align:left;padding:10px 6px 10px 30px;background:#0005;border-block:1px solid #736143}
+#doorNotice li::marker {color:#ffd387;font-weight:bold}
+#doorNotice li+li {margin-top:8px}
+#doorNotice .door-note {font-size:14px;color:#cbbfac}
+#doorNotice .door-actions button {font-size:14px}
+#doorNotice .door-hide {margin-bottom:-10px}
+body.mobile-touch #bootScreen .boot-build-metadata {
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  color:#b4a893;
+  font-size:10px;
+}
+body.mobile-touch #bootScreen .boot-credits {
+  bottom:calc(30px + env(safe-area-inset-bottom,0px));
+  color:#a69886;
+}
+@media (max-height:520px) {
+  body.mobile-touch #bootScreen .boot-press {bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+  #doorLaunch {width:min(590px,100% - 32px);bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+  #doorLaunch .door-browser {flex-basis:124px}
+  body.mobile-touch #bootScreen .boot-credits,
+  body.mobile-touch #bootScreen .boot-hd-brand-oath {display:none}
+  body.mobile-touch #bootScreen .boot-hd-brand {top:8vh}
+  #doorNotice {width:min(630px,90vw);padding:16px 22px;font-size:14px}
+  #doorNotice img {width:34px;height:34px}
+  #doorNotice ol {padding-block:5px;margin:6px auto}
+  #doorNotice li+li {margin-top:2px}
+  #doorNotice p {margin:6px 0}
+  #doorNotice .door-hide {min-height:44px}
+}
+
+@media (max-width:360px), (max-height:345px) {
+  #doorNotice {padding:14px 16px;font-size:14px}
+  #doorNotice .door-note {font-size:13px}
+  #doorNotice p, #doorNotice ol {margin:5px 0}
+  #doorNotice ol {padding-block:4px}
+  #doorNotice li+li {margin-top:2px}
+  #doorNotice .door-actions button {flex-basis:100px;font-size:13px}
+  #doorNotice .door-hide {min-height:44px}
+}
+@media (max-height:345px) {
+  #doorNotice .door-actions {float:left;width:70%}
+  #doorNotice .door-hide {width:30%;font-size:13px}
+  #doorNotice[data-kind=update] .door-actions {float:none;width:100%}
+}
