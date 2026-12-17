@@ -228,7 +228,9 @@
           status.textContent = "Offline storage is unavailable. Try a regular browser profile.";
           return;
         }
-        if (ready && (!release || active.commit === release.commit)) {
+        // A complete older edition must not mask a pending update on Resume.
+        const target = release?.commit || deferred;
+        if (ready && (!target || active.commit === target)) {
           status.textContent = "Offline mode ready. Ranked and global scores require internet.";
           return;
         }
