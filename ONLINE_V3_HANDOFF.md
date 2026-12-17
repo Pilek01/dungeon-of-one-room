@@ -4,7 +4,7 @@ Updated: 2026-12-17 (Europe/Warsaw)
 
 ## Task authority
 
-The user requested the mobile release on main and production Pages. docs/tasks/CURRENT.md is Status: NONE.
+The user requested the M7 installable mobile release on main and production Pages. docs/tasks/CURRENT.md is Status: NONE.
 This record does not authorize a future release or migration.
 
 ## Architecture boundary
@@ -14,18 +14,39 @@ and audio remain local; this is not server-authoritative combat or cheat-proof.
 
 ## Current production snapshot
 
-- Source: 5f57850318d4d5dab921ae4c17d32afde20b56d5, main, game v0.8.4.
+- Source: 8d4f090c814b9b3cb1ea71774e2a74722ec298ba, main, game v0.8.4.
 - Previous balance implementation: 3ceabe7, production activation: b0fe8b0; release test alignment: efd68f7.
 - Worker: 3a335d84-44d5-472a-93b2-5924bdf8cf74 at 100%.
-- Pages: 93576401-8adf-40a4-b92e-695136689c66, production channel main.
-- Immutable URL: https://93576401.dungeon-of-one-room.pages.dev.
+- Pages: d12d01b2-2029-4937-88cc-10a28dae13a1, production channel main.
+- Immutable URL: https://d12d01b2.dungeon-of-one-room.pages.dev.
 - Stable URL: https://dungeon-of-one-room.pages.dev.
 - Active ruleset: sha256:69d2e17ee6d5f8a104f82ae5000c738229d0807f9ab23b9cbe0bfbc9da61317c.
 - Previous candidate retained: sha256:dd2bc67015aabc40cb833aec4f224e9a0e9a952a5d3bcd05e33f6144a2f59c05.
 - Previous deployed ruleset retained: sha256:f3101eee949400ce36eb65ebe4ccf211125960d4e5223855e451693d55bd1f2b.
 - Historical descriptors retain their original capabilities. New runs use difficultyRebalance v1.
 
-## Mobile release verification
+## M7 release verification
+
+- The Pages build adds a mobile launcher, fullscreen manifest, home screen icons
+  and a menu-only update check against release.json. Entry HTML revalidates.
+  No service worker intercepts gameplay, API or asset requests. Internet is
+  required to launch. No Worker deployment, D1 change or ruleset activation.
+- Previous Pages deployment for rollback was 93576401-8adf-40a4-b92e-695136689c66
+  from 5f57850318d4d5dab921ae4c17d32afde20b56d5.
+- Full verification passed 1212/1212 and both committed browser suites after
+  isolating the two-build test and limiting shell files to an explicit list.
+  Log: output/verification/full-20261217T165636037Z.log. Mobile tests passed 52/52.
+  The production bundle passed verification with 4605 files.
+- Chromium and WebKit switched from 8c2b0c1 to 8d4f090 locally. Saved Practice
+  data survived the reload byte for byte and Continue restored turn 1.
+- Stable and immutable URLs passed 31 file comparisons each, manifest and cache
+  checks, active availability and leaderboard reads. Chromium reported no
+  installability errors. Live muted Practice advanced from turn 0 to 1 in both
+  orientations on Chromium and WebKit and in Chromium on desktop.
+  Physical Android and iOS installation, system chrome
+  and storage sharing are unverified. Reports: output/verification/M7/.
+
+## Previous mobile release verification
 
 - The Pages release includes the responsive touch HUD, mobile combat and menus,
   inspection, feedback, audio lifecycle and touch choices. The backend Worker,
