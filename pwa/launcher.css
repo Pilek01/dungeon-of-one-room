@@ -1,5 +1,5 @@
 /* Installed windows use the regular gate. Browser controls replace its prompt. */
-#doorLaunch, #doorNotice .door-actions {
+#doorLaunch, :is(#doorNotice,#doorPack) .door-actions {
   display:flex;
   justify-content:center;
   gap:8px;
@@ -14,9 +14,9 @@
 }
 #bootScreen:has(#doorLaunch):not(.loading,.hd-load-failed) .boot-press,
 #bootScreen:is(.loading,.hd-load-failed,.fading) #doorLaunch,
-#doorNotice:not([open]), #doorNotice[data-kind=update] .door-hide,
-#doorNotice ol:empty, #doorLaunch button[hidden] {display:none}
-#doorLaunch button, #doorNotice button {
+:is(#doorNotice,#doorPack):not([open]), :is(#doorNotice,#doorPack)[data-kind=update] .door-hide,
+:is(#doorNotice,#doorPack) ol:empty, #doorLaunch button[hidden] {display:none}
+#doorLaunch button, :is(#doorNotice,#doorPack) button {
   appearance:none;
   min-height:48px;
   flex:1 1 124px;
@@ -33,12 +33,12 @@
   background-clip:padding-box;
   box-shadow:0 3px 8px #000;
 }
-#doorLaunch .door-primary, #doorNotice .door-primary {
+#doorLaunch .door-primary, :is(#doorNotice,#doorPack) .door-primary {
   background:linear-gradient(#76512999,#271407b0),url("../assets/hd/ui/abyssal-gothic/panel-texture.png") center / 240px;
   color:#ffe3a2;
   box-shadow:inset 0 0 18px #ffae432c,0 2px 10px #000;
 }
-#doorLaunch .door-browser, #doorNotice .door-hide {
+#doorLaunch .door-browser, :is(#doorNotice,#doorPack) .door-hide {
   flex-basis:100%;
   color:#dfd3bf;
   background:radial-gradient(ellipse,#000a,transparent 71%);
@@ -54,8 +54,8 @@ body.mobile-touch #bootScreen .boot-press {
 }
 body.mobile-touch #bootScreen .boot-press::before,
 body.mobile-touch #bootScreen .boot-press::after {content:"◆";transform:translateY(-50%)}
-#doorLaunch button:active, #doorNotice button:active {filter:brightness(1.45)}
-#doorLaunch button:focus-visible, #doorNotice button:focus-visible {outline:2px solid #ffdc94;outline-offset:-4px}
+#doorLaunch button:active, :is(#doorNotice,#doorPack) button:active {filter:brightness(1.45)}
+#doorLaunch button:focus-visible, :is(#doorNotice,#doorPack) button:focus-visible {outline:2px solid #ffdc94;outline-offset:-4px}
 #doorLaunch .door-install::before {
   content:"";
   display:inline-block;
@@ -66,7 +66,7 @@ body.mobile-touch #bootScreen .boot-press::after {content:"◆";transform:transl
   background:#e9c585;
   clip-path:polygon(43% 0,57% 0,57% 48%,73% 32%,82% 41%,50% 73%,18% 41%,27% 32%,43% 48%,43% 0,0 0,0 65%,11% 65%,11% 86%,89% 86%,89% 65%,100% 65%,100% 100%,0 100%,0 0);
 }
-#doorNotice {
+:is(#doorNotice,#doorPack) {
   box-sizing:border-box;
   width:min(430px,94vw);
   max-height:92vh;
@@ -84,17 +84,17 @@ body.mobile-touch #bootScreen .boot-press::after {content:"◆";transform:transl
   text-align:center;
   box-shadow:0 14px 52px black;
 }
-#doorNotice::backdrop {background:#030303d9}
-#doorNotice .door-head {display:flex;align-items:center;justify-content:center;gap:12px}
-#doorNotice img {border-radius:50%}
-#doorNotice h2 {margin:0;color:#ffdfa3;font:bold small-caps 22px/1.1 Georgia,serif;text-shadow:0 2px 3px black}
-#doorNotice p {margin:14px 0;white-space:pre-line}
-#doorNotice ol {text-align:left;padding:10px 6px 10px 30px;background:#0005;border-block:1px solid #736143}
-#doorNotice li::marker {color:#ffd387;font-weight:bold}
-#doorNotice li+li {margin-top:8px}
-#doorNotice .door-note {font-size:14px;color:#cbbfac}
-#doorNotice .door-actions button {font-size:14px}
-#doorNotice .door-hide {margin-bottom:-10px}
+:is(#doorNotice,#doorPack)::backdrop {background:#030303d9}
+:is(#doorNotice,#doorPack) .door-head {display:flex;align-items:center;justify-content:center;gap:12px}
+:is(#doorNotice,#doorPack) img {border-radius:50%}
+:is(#doorNotice,#doorPack) h2 {margin:0;color:#ffdfa3;font:bold small-caps 22px/1.1 Georgia,serif;text-shadow:0 2px 3px black}
+:is(#doorNotice,#doorPack) p {margin:14px 0;white-space:pre-line}
+:is(#doorNotice,#doorPack) ol {text-align:left;padding:10px 6px 10px 30px;background:#0005;border-block:1px solid #736143}
+:is(#doorNotice,#doorPack) li::marker {color:#ffd387;font-weight:bold}
+:is(#doorNotice,#doorPack) li+li {margin-top:8px}
+:is(#doorNotice,#doorPack) .door-note {font-size:14px;color:#cbbfac}
+:is(#doorNotice,#doorPack) .door-actions button {font-size:14px}
+:is(#doorNotice,#doorPack) .door-hide {margin-bottom:-10px}
 body.mobile-touch #bootScreen .boot-build-metadata {
   bottom:calc(10px + env(safe-area-inset-bottom,0px));
   color:#b4a893;
@@ -111,25 +111,59 @@ body.mobile-touch #bootScreen .boot-credits {
   body.mobile-touch #bootScreen .boot-credits,
   body.mobile-touch #bootScreen .boot-hd-brand-oath {display:none}
   body.mobile-touch #bootScreen .boot-hd-brand {top:8vh}
-  #doorNotice {width:min(630px,90vw);padding:16px 22px;font-size:14px}
-  #doorNotice img {width:34px;height:34px}
-  #doorNotice ol {padding-block:5px;margin:6px auto}
-  #doorNotice li+li {margin-top:2px}
-  #doorNotice p {margin:6px 0}
-  #doorNotice .door-hide {min-height:44px}
+  :is(#doorNotice,#doorPack) {width:min(630px,90vw);padding:16px 22px;font-size:14px}
+  :is(#doorNotice,#doorPack) img {width:34px;height:34px}
+  :is(#doorNotice,#doorPack) ol {padding-block:5px;margin:6px auto}
+  :is(#doorNotice,#doorPack) li+li {margin-top:2px}
+  :is(#doorNotice,#doorPack) p {margin:6px 0}
+  :is(#doorNotice,#doorPack) .door-hide {min-height:44px}
 }
 
 @media (max-width:360px), (max-height:345px) {
-  #doorNotice {padding:14px 16px;font-size:14px}
-  #doorNotice .door-note {font-size:13px}
-  #doorNotice p, #doorNotice ol {margin:5px 0}
-  #doorNotice ol {padding-block:4px}
-  #doorNotice li+li {margin-top:2px}
-  #doorNotice .door-actions button {flex-basis:100px;font-size:13px}
-  #doorNotice .door-hide {min-height:44px}
+  :is(#doorNotice,#doorPack) {padding:14px 16px;font-size:14px}
+  :is(#doorNotice,#doorPack) .door-note {font-size:13px}
+  :is(#doorNotice,#doorPack) p, :is(#doorNotice,#doorPack) ol {margin:5px 0}
+  :is(#doorNotice,#doorPack) ol {padding-block:4px}
+  :is(#doorNotice,#doorPack) li+li {margin-top:2px}
+  :is(#doorNotice,#doorPack) .door-actions button {flex-basis:100px;font-size:13px}
+  :is(#doorNotice,#doorPack) .door-hide {min-height:44px}
 }
 @media (max-height:345px) {
-  #doorNotice .door-actions {float:left;width:70%}
-  #doorNotice .door-hide {width:30%;font-size:13px}
-  #doorNotice[data-kind=update] .door-actions {float:none;width:100%}
+  :is(#doorNotice,#doorPack) .door-actions {float:left;width:70%}
+  :is(#doorNotice,#doorPack) .door-hide {width:30%;font-size:13px}
+  :is(#doorNotice,#doorPack)[data-kind=update] .door-actions {float:none;width:100%}
+}
+
+#doorPack button[hidden], #doorPack progress[hidden],
+#bootScreen:is(.loading,.fading,.hd-load-failed) #offlineEntry {display:none}
+#offlineEntry {
+  position:absolute;
+  bottom:calc(132px + env(safe-area-inset-bottom,0px));
+  left:50%;
+  transform:translateX(-50%);
+  width:min(280px,86vw);
+  min-height:48px;
+  padding:10px;
+  background:linear-gradient(#55370db0,#0a0704de),url("../assets/hd/ui/abyssal-gothic/panel-texture.png") center / 240px;
+  color:#ffe0a6;
+  font:bold small-caps 16px Georgia,serif;
+  border:1px solid transparent;
+  border-image:url("../assets/hd/ui/mobile/gothic/gothic-button-frame.png") 30% 12% / 10px 13px;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+#doorPack progress {
+  display:block;
+  width:100%;
+  height:14px;
+  background:#100e0d;
+  border:1px solid #ae854f;
+  accent-color:#e4b25c;
+  appearance:none;
+}
+#doorPack progress::-webkit-progress-bar {background:#100e0d}
+#doorPack progress::-webkit-progress-value {background:linear-gradient(#fce2a4,#c78225,#7a3d12)}
+#doorPack .door-actions {float:none;width:100%}
+@media (max-height:520px) {
+  #offlineEntry {bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 }

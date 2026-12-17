@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildOfflinePack } from "./build-offline-pack.mjs";
 import { observerBotReleaseConfig } from "./pages-release-preflight.mjs";
 import { injectMultiBotTelemetry } from "./local-ranked-multi-bot-bundle.mjs";
 import {
@@ -117,13 +118,13 @@ for (const directory of ["assets", "render", "online-v3"]) {
 }
 
 // Copy only the installable shell, never arbitrary files from its directory.
-const shell = ["door.webmanifest", "door-180.png", "door-192.png", "door-512.png", "launcher.css", "launcher.js"];
+const shell = ["door.webmanifest", "door-180.png", "door-192.png", "door-512.png", "launcher.css", "launcher.js", "offline.js", "door-sw.js"];
 if (target === "release") {
   execFileSync("git", ["ls-files", "--error-unmatch", "--", ...shell.map(name => "pwa/" + name)], { cwd: root });
 }
 await mkdir(path.join(output, "pwa"), { recursive: true });
 for (const name of shell) {
-  await cp(path.join(root, "pwa", name), path.join(output, "pwa", name));
+  await cp(path.join(root, "pwa", name), path.join(output, name === "door-sw.js" ? "" : "pwa", name));
 }
 
 const configPath = path.join(output, "config.js");
@@ -161,14 +162,16 @@ index = index.replace(gameScript, `${rewardRecorderScript}\n${gameScript}`);
 // revalidates the entry document. JS and CSS use the checkout revision.
 const appVersion = config.match(/window\.GAME_VERSION\s*=\s*"([^"]+)"/u)?.[1];
 if (!appVersion) throw new Error("Missing game version for mobile updates.");
-await writeFile(path.join(output, "release.json"), JSON.stringify({
-  version: appVersion, commit: buildCommit, date: buildCommitDate
-}) + "\n");
+
 await writeFile(path.join(output, "_headers"), `/
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
 /release.json
+  Cache-Control: no-store
+/door-sw.js
+  Cache-Control: no-cache
+/offline/manifest.json
   Cache-Control: no-store
 /pwa/door.webmanifest
   Cache-Control: no-cache
@@ -177,7 +180,8 @@ await writeFile(path.join(output, "_headers"), `/
 index = index.replace("</head>", `  <link rel="manifest" href="pwa/door.webmanifest" />
   <link rel="apple-touch-icon" href="pwa/door-180.png" />
   <link rel="stylesheet" href="pwa/launcher.css" />
-</head>`).replace("</body>", `  <script src="pwa/launcher.js"></script>
+</head>`).replace(gameScript, `  <script src="pwa/offline.js"></script>\n${gameScript}`)
+  .replace("</body>", `  <script src="pwa/launcher.js"></script>
 </body>`);
 index = versionLinkedFirstPartyAssets(index, buildCommit);
 await writeFile(indexPath, index, "utf8");
@@ -292,9 +296,16 @@ for (const [sourceText, replacement] of menuReplacements) {
 }
 const menuReturn = "    ];\n  }\n\n";
 const menuExtension = `    ];
+    const connectionAware = options => {
+      if (!document.body.classList.contains("mobile-touch") ||
+          (window.navigator?.onLine !== false && !document.body.hasAttribute("data-door-disconnected"))) return options;
+      return options.map(option => ["ranked-online", "leaderboard"].includes(option.id)
+        ? { ...option, desc: "Internet connection required.", disabled: true, action: () => {} }
+        : option);
+    };
     if (isRunPauseMenuActive()) {
       const rankedPause = Boolean(window.DungeonOnlineV3GameBridge?.isRanked?.());
-      return baseOptions.map((option) => option.id === "practice" ? {
+      return connectionAware(baseOptions.map((option) => option.id === "practice" ? {
         ...option,
         title: "Main Menu",
         desc: rankedPause
@@ -307,13 +318,13 @@ const menuExtension = `    ];
           }
           enterMenu();
         }
-      } : option);
+      } : option));
     }
     const extendOptions = window.DungeonOnlineV3Menu?.extendOptions;
     if (typeof extendOptions !== "function") return baseOptions;
     try {
       const extended = extendOptions(baseOptions);
-      return Array.isArray(extended) && extended.length ? extended : baseOptions;
+      return connectionAware(Array.isArray(extended) && extended.length ? extended : baseOptions);
     } catch {
       return baseOptions;
     }
@@ -322,7 +333,15 @@ const menuExtension = `    ];
 `;
 if (!menuSource.endsWith(menuReturn)) throw new Error("Unexpected main menu function ending.");
 menuSource = `${menuSource.slice(0, -menuReturn.length)}${menuExtension}`;
-game = `${game.slice(0, menuStart)}${menuSource}${game.slice(menuEnd)}`;
+const refreshConnection = `  function refreshMobileConnection() {
+    if (state.phase === "menu" && document.body.classList.contains("mobile-touch")) markUiDirty();
+  }
+  window.addEventListener("door-connection", refreshMobileConnection);
+  window.addEventListener("online", refreshMobileConnection);
+  window.addEventListener("offline", refreshMobileConnection);
+
+`;
+game = `${game.slice(0, menuStart)}${refreshConnection}${menuSource}${game.slice(menuEnd)}`;
 
 const menuConfirmRenderStart = game.indexOf('    if (state.phase === "menu" && state.menuNewGameConfirmOpen) {');
 const menuConfirmRenderEnd = game.indexOf('    if (state.phase === "menu" && state.menuOptionsOpen) {', menuConfirmRenderStart);
@@ -2823,7 +2842,26 @@ game = game.replace(rankedSetNextMarker, `    setNextDirective(directive) {
       state.turnInProgress = false;
       state.onlineV3NextDirective = directive;`);
 
+// Use local audio URLs on installed WebKit only. Leave source selection,
+// playback policy and volume under the existing game audio controller.
+game = game.replace(/new Audio\((src|[A-Z_]+_TRACK)\)/gu,
+  "new Audio(window.doorOfflineAudio?.tracks.get($1) || $1)");
+const musicGate = "  function syncBgmWithState(force = false) {";
+if (!game.includes(musicGate)) throw new Error("Missing music preload gate.");
+game = game.replace(musicGate, `${musicGate}
+    if (window.doorOfflineAudio?.pending) return;`);
+const splashGate = `  function enterSplash() {
+    bootScreenEl?.classList.add("loading");
+    return Promise.resolve(initialGraphicsReady)`;
+if (!game.includes(splashGate)) throw new Error("Missing audio boot gate.");
+game = game.replace(splashGate, splashGate.replace("initialGraphicsReady",
+  "window.doorOfflineAudio?.pending ? window.doorOfflineAudio.ready.then(() => initialGraphicsReady) : initialGraphicsReady"));
 await writeFile(gamePath, game, "utf8");
+
+const offline = await buildOfflinePack(output, buildCommit, game);
+await writeFile(path.join(output, "release.json"), JSON.stringify({
+  version: appVersion, commit: buildCommit, date: buildCommitDate, offline
+}) + "\n");
 
 await writeFile(path.join(output, "_routes.json"), `${JSON.stringify({
   version: 1,

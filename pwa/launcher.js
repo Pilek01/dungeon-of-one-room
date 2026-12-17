@@ -101,7 +101,7 @@
       dialog.dataset.kind = "install";
       title.textContent = "Install DOOR";
       copy.textContent = "Launch from your home screen without browser bars. Play in portrait or landscape.";
-      note.textContent = "Internet required. Saves may stay in this browser. Check Continue before a new run.";
+      note.textContent = "Download Practice after installation to play offline. Saves may stay in this browser. Check Continue before a new run.";
       const steps = prompt ? [] : apple
         ? ["Open this page in Safari and tap Share.", "Choose Add to Home Screen.", "Enable Open as Web App if shown, then tap Add."]
         : ["Open the browser menu ⋮", "Choose Install app or Add to Home screen.", "If unavailable, open this page in Chrome."];
@@ -144,13 +144,22 @@
   let later;
   let timer;
 
-  function home() {
+  function home(allowPack = false) {
     return document.visibilityState === "visible" && navigator.onLine &&
       body.matches(".mobile-touch.main-menu-only") && boot.classList.contains("hidden") &&
       !!overlay.querySelector(".overlay-card-main-menu:not(.overlay-card-pause-menu) [data-menu-index]") &&
-      !document.querySelector(".ranked-v3-overlay:not([hidden]),dialog[open]:not(#doorNotice)") &&
+      !document.querySelector(".ranked-v3-overlay:not([hidden]),dialog[open]:not(#doorNotice):not(#doorPack)") &&
+      (allowPack || !document.querySelector("#doorPack[open]")) &&
       rankedIdle(window.DungeonOnlineV3);
   }
+
+  function reachable(online) {
+    if (body.hasAttribute("data-door-disconnected") === !online) return;
+    body.toggleAttribute("data-door-disconnected", !online);
+    window.dispatchEvent(new Event("door-connection"));
+  }
+
+  const offline = (installed || navigator.serviceWorker?.controller) && window.createDoorOffline?.({boot, installed, isolate, current, safe:() => home(true)});
 
   async function check(confirming = false) {
     if (!home() || pending || (!confirming && (dialog.open || Date.now() - lastCheck < interval))) return;
@@ -166,9 +175,12 @@
       const response = await fetch("/release.json", {
         cache:"no-store", credentials:"omit", redirect:"error", signal:controller.signal
       });
+      reachable(true);
       if (!response.ok) throw new Error("Release unavailable");
       const data = await response.json();
       if (!validRelease(data)) throw new Error("Invalid release");
+      if (controller.signal.aborted || !home()) return;
+      if (offline && !confirming && await offline.handle(data)) return;
       if (controller.signal.aborted || !home()) return;
       if (data.commit === current || data.commit === later) {
         if (confirming) dialog.close();
@@ -194,13 +206,19 @@
         dialog.close();
       };
       if (!dialog.open) dialog.showModal();
-    } catch {
+    } catch (error) {
+      if (!controller.signal.aborted && error instanceof TypeError && home()) {
+        reachable(false);
+        lastCheck = Date.now() - interval + 30000;
+        clearTimeout(timer);
+        timer = null;
+      }
       if (confirming && dialog.open) note.textContent = "Could not check the update. Try again when online.";
     } finally {
       clearTimeout(timeout);
       pending = null;
       accept.disabled = false;
-      if (controller.signal.aborted && lastCheck === -Infinity) sync();
+      if (timer == null && !dialog.open && home()) sync();
     }
   }
 
@@ -243,6 +261,7 @@
   document.addEventListener("close", sync, true);
   window.addEventListener("pageshow", sync);
   window.addEventListener("online", () => {
+    reachable(true);
     clearTimeout(timer);
     timer = null;
     lastCheck = -Infinity;
